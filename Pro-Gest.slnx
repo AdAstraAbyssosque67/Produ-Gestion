@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../Models/Pro-Gest.Entidades.csproj" />
+  <Project Path="../Pro-Gest.AccesoDatos/Pro-Gest.AccesoDatos.csproj" />
+  <Project Path="../Pro-Gest.Negocio/Pro-Gest.Negocio.csproj" />
+  <Project Path="../Pro-Gest.Presentacion/Pro-Gest.Presentacion.csproj" />
+</Solution>
