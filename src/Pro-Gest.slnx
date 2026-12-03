@@ -3,4 +3,5 @@
   <Project Path="Pro-Gest.Entidades/Pro-Gest.Entidades.csproj" />
   <Project Path="Pro-Gest.Negocio/Pro-Gest.Negocio.csproj" />
   <Project Path="Pro-Gest.Presentacion/Pro-Gest.Presentacion.csproj" />
+  <Project Path="Pro-Gest.Pruebas/Pro-Gest.Pruebas.csproj" />
 </Solution>

@@ -8,4 +8,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Pro-Gest.AccesoDatos\Pro-Gest.AccesoDatos.csproj" />
+    <ProjectReference Include="..\Pro-Gest.Entidades\Pro-Gest.Entidades.csproj" />
+  </ItemGroup>
+
 </Project>

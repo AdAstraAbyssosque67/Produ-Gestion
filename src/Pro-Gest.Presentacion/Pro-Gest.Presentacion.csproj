@@ -10,4 +10,9 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
+	<ItemGroup>
+	  <ProjectReference Include="..\Pro-Gest.Entidades\Pro-Gest.Entidades.csproj" />
+	  <ProjectReference Include="..\Pro-Gest.Negocio\Pro-Gest.Negocio.csproj" />
+	</ItemGroup>
+
 </Project>
