@@ -1,16 +1,17 @@
-﻿// src/Pro-Gest.Presentacion/Program.cs (reemplaza el contenido)
-using static System.Net.Mime.MediaTypeNames;
+﻿// src/Pro-Gest.Presentacion/Program.cs
+using Pro_Gest.Negocio;
 
 namespace Pro_Gest.Presentacion;
 
 internal static class Program
 {
-    // WinForms exige el modelo de hilo STA para componentes de interfaz y COM.
     [STAThread]
     private static void Main()
     {
-        // Configura estilos visuales, fuente predeterminada y DPI.
         ApplicationConfiguration.Initialize();
-        Application.Run(new FormProductos());
+
+        // Raíz de composición: aquí se arma el servicio y se entrega al formulario.
+        var servicio = FabricaServicios.CrearServicioProductos();
+        Application.Run(new FormProductos(servicio));
     }
 }
