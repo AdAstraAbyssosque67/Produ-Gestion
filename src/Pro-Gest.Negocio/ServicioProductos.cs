@@ -6,9 +6,9 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio;
 
-/// <summary>
-/// Punto de entrada de la interfaz: valida las reglas y, si pasan, guarda el producto.
-/// </summary>
+// 
+// Punto de entrada de la interfaz: valida las reglas y, si pasan, guarda el producto.
+// 
 public class ServicioProductos
 {
     private readonly IRepositorioProductos _repositorio;
@@ -22,12 +22,12 @@ public class ServicioProductos
         _validador = validador;
     }
 
-    /// <summary>Lista para enlazar al DataGridView. No agregar ni quitar elementos directamente.</summary>
+    // Lista para enlazar al DataGridView. No agregar ni quitar elementos directamente.
     public BindingList<Producto> Productos => _repositorio.Productos;
 
-    /// <summary>
-    /// Registra un producto. Si incumple alguna regla, no se guarda y se devuelven todos los errores.
-    /// </summary>
+    // 
+    // Registra un producto. Si incumple alguna regla, no se guarda y se devuelven todos los errores.
+    // 
     public ResultadoValidacion Registrar(Producto producto)
     {
         var resultado = _validador.Validar(producto);   // Lanza ArgumentNullException si es null.

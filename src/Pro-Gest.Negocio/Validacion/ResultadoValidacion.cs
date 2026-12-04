@@ -1,9 +1,9 @@
 ﻿// src/Pro-Gest.Negocio/Validacion/ResultadoValidacion.cs
 namespace Pro_Gest.Negocio.Validacion;
 
-/// <summary>
-/// Resultado inmutable de validar un objeto: éxito o lista de errores.
-/// </summary>
+// 
+// Resultado inmutable de validar un objeto: éxito o lista de errores.
+// 
 public sealed class ResultadoValidacion
 {
     public ResultadoValidacion(IEnumerable<string> errores)

@@ -4,10 +4,10 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio;
 
-/// <summary>
-/// Ensambla el servicio con sus dependencias, para que Presentacion
-/// no tenga que conocer la capa de acceso a datos.
-/// </summary>
+// 
+// Ensambla el servicio con sus dependencias, para que Presentacion
+// no tenga que conocer la capa de acceso a datos.
+// 
 public static class FabricaServicios
 {
     public static ServicioProductos CrearServicioProductos() =>

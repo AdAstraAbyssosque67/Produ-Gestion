@@ -4,9 +4,9 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.AccesoDatos;
 
-/// <summary>
-/// Almacenamiento temporal en memoria. Los datos se pierden al cerrar la aplicación.
-/// </summary>
+// 
+// Almacenamiento temporal en memoria. Los datos se pierden al cerrar la aplicación.
+// 
 public class RepositorioProductosMemoria : IRepositorioProductos
 {
     // Contador que nunca retrocede: evita IDs duplicados aunque se eliminen productos.

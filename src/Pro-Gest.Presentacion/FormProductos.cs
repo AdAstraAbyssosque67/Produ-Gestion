@@ -18,7 +18,7 @@ public partial class FormProductos : Form
         CargarCategorias();
     }
 
-    /// <summary>Define las columnas y enlaza la grilla a la lista observable del servicio.</summary>
+    // Define las columnas y enlaza la grilla a la lista observable del servicio.
     private void ConfigurarGrilla()
     {
         // Columnas manuales: controlamos encabezados y formato.
@@ -76,7 +76,7 @@ public partial class FormProductos : Form
         dgvProductos.DataSource = _servicio.Productos;
     }
 
-    /// <summary>Llena el combo desde el catálogo único de categorías.</summary>
+    // Llena el combo desde el catálogo único de categorías.
     private void CargarCategorias()
     {
         cmbCategoria.Items.AddRange(CategoriasProducto.Todas.ToArray());
