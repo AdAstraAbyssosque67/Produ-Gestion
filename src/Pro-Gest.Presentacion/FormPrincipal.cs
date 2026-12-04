@@ -3,7 +3,6 @@ using Pro_Gest.Negocio;
 
 namespace Pro_Gest.Presentacion;
 
-// 
 // Ventana principal: menú lateral oscuro + encabezado + área de contenido con las vistas.
 // No tiene lógica de negocio: solo navegación entre vistas.
 // 
