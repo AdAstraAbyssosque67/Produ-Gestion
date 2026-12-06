@@ -5,7 +5,10 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Seguridad;
 
-/// <summary>Creación del administrador inicial, inicio y cierre de sesión y cambio de contraseña.</summary>
+/// <summary>
+/// Inicio y cierre de sesión y cambio de contraseña. No crea cuentas:
+/// eso lo hace solo un administrador desde ServicioUsuarios.
+/// </summary>
 public class ServicioAutenticacion
 {
     public const int LongitudMinimaContrasena = ReglasCredenciales.LongitudMinimaContrasena;
@@ -34,37 +37,6 @@ public class ServicioAutenticacion
         _usuarios = usuarios;
         _sesion = sesion;
         _auditor = auditor;
-    }
-
-    /// <summary>Indica si ya existe algún usuario. Si no, la aplicación pide crear el administrador.</summary>
-    public bool HayUsuarios => _usuarios.Items.Count > 0;
-
-    /// <summary>Crea el primer usuario (administrador). Solo es posible mientras no exista ninguno.</summary>
-    public ResultadoValidacion CrearAdministradorInicial(string usuario, string contrasena, string confirmacion)
-    {
-        if (HayUsuarios)
-            return ResultadoValidacion.Fallido("Ya existe un usuario registrado.");
-
-        var errores = ReglasCredenciales.ValidarNombreUsuario(usuario);
-        errores.AddRange(ReglasCredenciales.ValidarContrasenaNueva(contrasena, confirmacion));
-
-        if (errores.Count > 0)
-            return new ResultadoValidacion(errores);
-
-        string nombre = (usuario ?? string.Empty).Trim();
-        var (hash, sal) = HasheadorContrasenas.Crear(contrasena);
-        var creado = _usuarios.Agregar(new Usuario
-        {
-            UserName = nombre,
-            PasswordHash = hash,
-            PasswordSalt = sal,
-            Role = RolUsuario.Administrador
-        });
-
-        _auditor.Registrar(AccionAuditoria.Alta, EntidadAuditada, creado.Id,
-            $"Administrador inicial '{nombre}'", nombre);
-
-        return ResultadoValidacion.Exitoso();
     }
 
     public ResultadoValidacion IniciarSesion(string usuario, string contrasena)
@@ -113,7 +85,9 @@ public class ServicioAutenticacion
         var (hash, sal) = HasheadorContrasenas.Crear(nueva);
         usuario.PasswordHash = hash;
         usuario.PasswordSalt = sal;
+        usuario.MustChangePassword = false;   // Ya no es una contraseña temporal.
         _usuarios.Actualizar(usuario);
+        _sesion.ContrasenaCambiada();
 
         // En la auditoría solo consta que se cambió, nunca la contraseña.
         _auditor.Registrar(AccionAuditoria.CambioContrasena, EntidadAuditada, usuario.Id, "Contraseña cambiada");

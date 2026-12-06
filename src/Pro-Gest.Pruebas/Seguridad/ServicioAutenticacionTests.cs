@@ -20,76 +20,24 @@ public class ServicioAutenticacionTests
         _servicio = new ServicioAutenticacion(_usuarios, _sesion, _auditor);
     }
 
-    private void CrearAdministrador() =>
-        Assert.True(_servicio.CrearAdministradorInicial("admin", Contrasena, Contrasena).EsValido);
-
-    [Fact]
-    public void HayUsuarios_AlPrincipioEsFalse()
+    // Las cuentas las crea un administrador; aquí se agregan directo al repositorio.
+    private void CrearUsuario(string nombre, RolUsuario rol, bool contrasenaTemporal = false)
     {
-        Assert.False(_servicio.HayUsuarios);
-    }
-
-    [Fact]
-    public void CrearAdministradorInicial_DatosValidos_CreaAdministradorConContrasenaHasheada()
-    {
-        var resultado = _servicio.CrearAdministradorInicial("admin", Contrasena, Contrasena);
-
-        Assert.True(resultado.EsValido);
-        Assert.True(_servicio.HayUsuarios);
-
-        var usuario = Assert.Single(_usuarios.Items);
-        Assert.Equal(RolUsuario.Administrador, usuario.Role);
-        Assert.NotEqual(Contrasena, usuario.PasswordHash);
-        Assert.False(string.IsNullOrEmpty(usuario.PasswordSalt));
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("1234567")]   // Un carácter menos que el mínimo.
-    public void CrearAdministradorInicial_ContrasenaCorta_DevuelveError(string contrasena)
-    {
-        var resultado = _servicio.CrearAdministradorInicial("admin", contrasena, contrasena);
-
-        Assert.False(resultado.EsValido);
-        Assert.False(_servicio.HayUsuarios);
-    }
-
-    [Fact]
-    public void CrearAdministradorInicial_ConfirmacionDistinta_DevuelveError()
-    {
-        var resultado = _servicio.CrearAdministradorInicial("admin", Contrasena, "OtraClave123");
-
-        Assert.False(resultado.EsValido);
-        Assert.False(_servicio.HayUsuarios);
-    }
-
-    [Theory]
-    [InlineData("ab")]                      // Muy corto.
-    [InlineData("usuario con espacios")]
-    [InlineData("nombre!")]
-    public void CrearAdministradorInicial_NombreDeUsuarioInvalido_DevuelveError(string nombre)
-    {
-        var resultado = _servicio.CrearAdministradorInicial(nombre, Contrasena, Contrasena);
-
-        Assert.False(resultado.EsValido);
-        Assert.False(_servicio.HayUsuarios);
-    }
-
-    [Fact]
-    public void CrearAdministradorInicial_YaExisteUnUsuario_DevuelveError()
-    {
-        CrearAdministrador();
-
-        var resultado = _servicio.CrearAdministradorInicial("otro", Contrasena, Contrasena);
-
-        Assert.False(resultado.EsValido);
-        Assert.Single(_usuarios.Items);
+        var (hash, sal) = HasheadorContrasenas.Crear(Contrasena);
+        _usuarios.Agregar(new Usuario
+        {
+            UserName = nombre,
+            PasswordHash = hash,
+            PasswordSalt = sal,
+            Role = rol,
+            MustChangePassword = contrasenaTemporal
+        });
     }
 
     [Fact]
     public void IniciarSesion_CredencialesCorrectas_AbreLaSesionYLoAudita()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
 
         var resultado = _servicio.IniciarSesion("ADMIN", Contrasena);   // Sin distinguir mayúsculas en el usuario.
 
@@ -102,7 +50,7 @@ public class ServicioAutenticacionTests
     [Fact]
     public void IniciarSesion_ContrasenaIncorrecta_NoAbreLaSesionYLoAudita()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
 
         var resultado = _servicio.IniciarSesion("admin", "ContrasenaErrada1");
 
@@ -114,7 +62,7 @@ public class ServicioAutenticacionTests
     [Fact]
     public void IniciarSesion_UsuarioInexistente_DaElMismoErrorQueUnaContrasenaIncorrecta()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
 
         var errorContrasena = _servicio.IniciarSesion("admin", "ContrasenaErrada1");
         var errorUsuario = _servicio.IniciarSesion("noexiste", Contrasena);
@@ -126,9 +74,40 @@ public class ServicioAutenticacionTests
     }
 
     [Fact]
+    public void IniciarSesion_UsuarioConRolUsuario_NoEsAdministrador()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        Assert.True(_sesion.EstaAutenticado);
+        Assert.False(_sesion.EsAdministrador);
+    }
+
+    [Fact]
+    public void IniciarSesion_CuentaConContrasenaTemporal_MarcaQueDebeCambiarla()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario, contrasenaTemporal: true);
+
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        Assert.True(_sesion.DebeCambiarContrasena);
+    }
+
+    [Fact]
+    public void IniciarSesion_CuentaConContrasenaPropia_NoExigeCambio()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        Assert.False(_sesion.DebeCambiarContrasena);
+    }
+
+    [Fact]
     public void CerrarSesion_ConSesionAbierta_LaCierraYLoAudita()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
         _servicio.IniciarSesion("admin", Contrasena);
 
         _servicio.CerrarSesion();
@@ -148,7 +127,7 @@ public class ServicioAutenticacionTests
     [Fact]
     public void CambiarContrasena_DatosValidos_ActualizaLaContrasenaYLoAudita()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
         _servicio.IniciarSesion("admin", Contrasena);
 
         var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "NuevaClave123");
@@ -164,9 +143,27 @@ public class ServicioAutenticacionTests
     }
 
     [Fact]
+    public void CambiarContrasena_ConContrasenaTemporal_QuitaLaObligacionDeCambiarla()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario, contrasenaTemporal: true);
+        _servicio.IniciarSesion("ana", Contrasena);
+        Assert.True(_sesion.DebeCambiarContrasena);
+
+        var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "NuevaClave123");
+
+        Assert.True(resultado.EsValido);
+        Assert.False(_sesion.DebeCambiarContrasena);
+
+        // En el próximo inicio de sesión ya no se le pide cambiarla otra vez.
+        _servicio.CerrarSesion();
+        _servicio.IniciarSesion("ana", "NuevaClave123");
+        Assert.False(_sesion.DebeCambiarContrasena);
+    }
+
+    [Fact]
     public void CambiarContrasena_ContrasenaActualIncorrecta_DevuelveErrorYNoCambiaNada()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
         _servicio.IniciarSesion("admin", Contrasena);
 
         var resultado = _servicio.CambiarContrasena("ClaveEquivocada1", "NuevaClave123", "NuevaClave123");
@@ -178,7 +175,7 @@ public class ServicioAutenticacionTests
     [Fact]
     public void CambiarContrasena_ConfirmacionDistinta_DevuelveError()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
         _servicio.IniciarSesion("admin", Contrasena);
 
         var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "OtraClave123");
@@ -189,7 +186,7 @@ public class ServicioAutenticacionTests
     [Fact]
     public void CambiarContrasena_NuevaIgualALaActual_DevuelveError()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
         _servicio.IniciarSesion("admin", Contrasena);
 
         var resultado = _servicio.CambiarContrasena(Contrasena, Contrasena, Contrasena);
@@ -200,7 +197,7 @@ public class ServicioAutenticacionTests
     [Fact]
     public void CambiarContrasena_SinSesion_DevuelveError()
     {
-        CrearAdministrador();
+        CrearUsuario("admin", RolUsuario.Administrador);
 
         var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "NuevaClave123");
 

@@ -7,8 +7,8 @@ using Pro_Gest.Negocio.Validacion;
 namespace Pro_Gest.Negocio.Servicios;
 
 /// <summary>
-/// Gestión de usuarios y roles. Solo un administrador puede usarla: la regla vive aquí
-/// (y no solo en el menú) para que ninguna pantalla pueda saltársela.
+/// Gestión de usuarios y roles. Es la ÚNICA forma de crear cuentas y solo un administrador puede usarla:
+/// la regla vive aquí (y no solo en el menú) para que ninguna pantalla pueda saltársela.
 /// </summary>
 public class ServicioUsuarios
 {
@@ -32,6 +32,9 @@ public class ServicioUsuarios
     /// <summary>Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.</summary>
     public BindingList<Usuario> Usuarios => _usuarios.Items;
 
+    /// <summary>
+    /// Crea una cuenta con una contraseña temporal: el usuario deberá cambiarla la primera vez que entre.
+    /// </summary>
     public ResultadoValidacion Crear(string nombreUsuario, string contrasena, string confirmacion, RolUsuario rol)
     {
         var sinPermiso = ExigirAdministrador();
@@ -54,10 +57,12 @@ public class ServicioUsuarios
             UserName = nombre,
             PasswordHash = hash,
             PasswordSalt = sal,
-            Role = rol
+            Role = rol,
+            MustChangePassword = true
         });
 
-        _auditor.Registrar(AccionAuditoria.Alta, EntidadAuditada, creado.Id, $"Usuario '{nombre}' con rol {rol}");
+        _auditor.Registrar(AccionAuditoria.Alta, EntidadAuditada, creado.Id,
+            $"Usuario '{nombre}' con rol {rol} (contraseña temporal)");
 
         return ResultadoValidacion.Exitoso();
     }

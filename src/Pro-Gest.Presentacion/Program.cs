@@ -15,7 +15,7 @@ internal static class Program
         // Inicio de sesión -> aplicación -> (si el usuario cierra sesión) vuelta al inicio de sesión.
         while (true)
         {
-            using (var login = new FormLogin(servicios.Autenticacion))
+            using (var login = new FormLogin(servicios))
             {
                 if (login.ShowDialog() != DialogResult.OK)
                     return;   // Cerró la pantalla de inicio de sesión: la aplicación termina.

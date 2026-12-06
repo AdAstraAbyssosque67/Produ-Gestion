@@ -19,6 +19,7 @@ public class RepositorioUsuariosMemoria : RepositorioMemoriaBase<Usuario>, IRepo
         UserName = origen.UserName,
         PasswordHash = origen.PasswordHash,
         PasswordSalt = origen.PasswordSalt,
-        Role = origen.Role
+        Role = origen.Role,
+        MustChangePassword = origen.MustChangePassword
     };
 }

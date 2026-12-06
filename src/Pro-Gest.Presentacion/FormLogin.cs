@@ -1,13 +1,14 @@
 using System.ComponentModel;
-using Pro_Gest.Negocio.Seguridad;
+using Pro_Gest.Negocio;
 using Pro_Gest.Negocio.Validacion;
 using Pro_Gest.Presentacion.Controles;
+using Pro_Gest.Presentacion.Dialogos;
 
 namespace Pro_Gest.Presentacion;
 
 /// <summary>
-/// Pantalla de inicio de sesión. La primera vez (cuando todavía no hay usuarios)
-/// pide crear la cuenta de administrador, así no hay contraseñas escritas en el código.
+/// Pantalla de inicio de sesión: solo sirve para entrar. Las cuentas las crea un administrador
+/// desde "Usuarios y roles". Si la cuenta tiene una contraseña temporal, obliga a cambiarla antes de entrar.
 /// No contiene lógica de seguridad: delega todo en ServicioAutenticacion.
 /// </summary>
 [DesignerCategory("Code")]
@@ -16,23 +17,17 @@ internal sealed class FormLogin : Form
     private const int Margen = 32;
     private const int AnchoCampos = 356;
 
-    private readonly ServicioAutenticacion _autenticacion;
-    private readonly bool _esPrimerUso;
+    private readonly ContenedorServicios _servicios;
 
     private readonly TextBox _txtUsuario = FabricaControles.CrearTexto(30);
     private readonly TextBox _txtContrasena = FabricaControles.CrearTexto(128);
-    private readonly TextBox _txtConfirmacion = FabricaControles.CrearTexto(128);
     private readonly Label _lblError = new();
-    private readonly Button _btnEntrar;
+    private readonly Button _btnEntrar = FabricaControles.CrearBoton("Iniciar sesión", EstiloBoton.Primario);
 
-    public FormLogin(ServicioAutenticacion autenticacion)
+    public FormLogin(ContenedorServicios servicios)
     {
-        ArgumentNullException.ThrowIfNull(autenticacion);
-
-        _autenticacion = autenticacion;
-        _esPrimerUso = !autenticacion.HayUsuarios;
-        _btnEntrar = FabricaControles.CrearBoton(
-            _esPrimerUso ? "Crear administrador y entrar" : "Iniciar sesión", EstiloBoton.Primario);
+        ArgumentNullException.ThrowIfNull(servicios);
+        _servicios = servicios;
 
         ConstruirInterfaz();
     }
@@ -48,13 +43,13 @@ internal sealed class FormLogin : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        Text = _esPrimerUso ? "Crear administrador" : "Iniciar sesión";
+        Text = "Iniciar sesión";
 
         // ----- Cabecera oscura, igual que el menú lateral -----
         var cabecera = new Panel { Dock = DockStyle.Top, Height = 96, BackColor = Tema.Menu };
         cabecera.Controls.Add(new Label
         {
-            Text = "Gestión de Productos",
+            Text = _servicios.Configuracion.NombreNegocio,
             Font = Tema.FuenteMarca,
             ForeColor = Color.White,
             AutoSize = true,
@@ -62,9 +57,7 @@ internal sealed class FormLogin : Form
         });
         cabecera.Controls.Add(new Label
         {
-            Text = _esPrimerUso
-                ? "Primer uso: cree la cuenta de administrador."
-                : "Ingrese sus credenciales para continuar.",
+            Text = "Ingrese sus credenciales para continuar.",
             ForeColor = Tema.TextoMenu,
             AutoSize = true,
             Location = new Point(Margen, 58)
@@ -73,29 +66,33 @@ internal sealed class FormLogin : Form
 
         // ----- Campos -----
         _txtContrasena.UseSystemPasswordChar = true;
-        _txtConfirmacion.UseSystemPasswordChar = true;
 
         int y = 116;
         y = AgregarCampo("Usuario", _txtUsuario, y);
         y = AgregarCampo("Contraseña", _txtContrasena, y);
-        if (_esPrimerUso)
-            y = AgregarCampo($"Confirmar contraseña (mínimo {ServicioAutenticacion.LongitudMinimaContrasena} caracteres)", _txtConfirmacion, y);
 
-        // El mensaje de error ocupa más sitio en el primer uso: puede haber varios a la vez.
-        int alturaError = _esPrimerUso ? 64 : 36;
         _lblError.AutoSize = false;
         _lblError.ForeColor = Color.FromArgb(192, 57, 43);
-        _lblError.SetBounds(Margen, y, AnchoCampos, alturaError);
+        _lblError.SetBounds(Margen, y, AnchoCampos, 40);
         Controls.Add(_lblError);
 
-        _btnEntrar.SetBounds(Margen, y + alturaError + 8, AnchoCampos, 40);
+        _btnEntrar.SetBounds(Margen, y + 48, AnchoCampos, 40);
         _btnEntrar.Click += AlPresionarEntrar;
         Controls.Add(_btnEntrar);
+
+        var ayuda = new Label
+        {
+            Text = "¿No tiene cuenta? Solicítela a un administrador.",
+            ForeColor = Tema.TextoSecundario,
+            AutoSize = true,
+            Location = new Point(Margen, y + 48 + 40 + 14)
+        };
+        Controls.Add(ayuda);
 
         // Enter equivale a pulsar el botón principal.
         AcceptButton = _btnEntrar;
 
-        ClientSize = new Size(Margen * 2 + AnchoCampos, y + alturaError + 8 + 40 + Margen);
+        ClientSize = new Size(Margen * 2 + AnchoCampos, y + 48 + 40 + 14 + 20 + Margen);
 
         ResumeLayout(false);
     }
@@ -122,38 +119,42 @@ internal sealed class FormLogin : Form
         Cursor = Cursors.WaitCursor;   // Calcular el hash de la contraseña tarda una fracción de segundo.
         try
         {
-            resultado = Procesar();
+            resultado = _servicios.Autenticacion.IniciarSesion(_txtUsuario.Text, _txtContrasena.Text);
         }
         finally
         {
             Cursor = Cursors.Default;
         }
 
-        if (resultado.EsValido)
+        if (!resultado.EsValido)
         {
-            DialogResult = DialogResult.OK;   // Cierra el formulario y avisa que se entró.
+            _lblError.Text = string.Join(Environment.NewLine, resultado.Errores);
+            RestablecerContrasena();
             return;
         }
 
-        _lblError.Text = string.Join(Environment.NewLine, resultado.Errores);
-
-        // Tras un fallo, las contraseñas se borran para no dejarlas a la vista.
-        _txtContrasena.Clear();
-        _txtConfirmacion.Clear();
-        _txtContrasena.Focus();
-    }
-
-    private ResultadoValidacion Procesar()
-    {
-        if (_esPrimerUso)
+        // Cuenta con contraseña temporal: sin cambiarla no se entra al sistema.
+        if (_servicios.Sesion.DebeCambiarContrasena && !CambiarContrasenaObligatorio())
         {
-            var creacion = _autenticacion.CrearAdministradorInicial(
-                _txtUsuario.Text, _txtContrasena.Text, _txtConfirmacion.Text);
-
-            if (!creacion.EsValido)
-                return creacion;
+            _servicios.Autenticacion.CerrarSesion();
+            _lblError.Text = "Debe cambiar la contraseña temporal para poder entrar.";
+            RestablecerContrasena();
+            return;
         }
 
-        return _autenticacion.IniciarSesion(_txtUsuario.Text, _txtContrasena.Text);
+        DialogResult = DialogResult.OK;   // Cierra el formulario y avisa que se entró.
+    }
+
+    private bool CambiarContrasenaObligatorio()
+    {
+        using var dialogo = new FormCambiarContrasena(_servicios.Autenticacion, obligatorio: true);
+        return dialogo.ShowDialog(this) == DialogResult.OK;
+    }
+
+    // Tras un fallo, la contraseña se borra para no dejarla a la vista.
+    private void RestablecerContrasena()
+    {
+        _txtContrasena.Clear();
+        _txtContrasena.Focus();
     }
 }

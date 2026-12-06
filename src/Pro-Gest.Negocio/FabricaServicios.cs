@@ -12,6 +12,16 @@ namespace Pro_Gest.Negocio;
 /// </summary>
 public static class FabricaServicios
 {
+    /// <summary>Cuenta de administrador con la que arranca el sistema (los datos viven en memoria).</summary>
+    public const string UsuarioAdministradorInicial = "admin";
+
+    /// <summary>
+    /// Contraseña TEMPORAL de esa cuenta. Es temporal porque el sistema obliga a cambiarla
+    /// en el primer inicio de sesión. Como el repositorio es público, esta clave no protege nada
+    /// por sí sola: lo que protege es el cambio obligatorio.
+    /// </summary>
+    public const string ContrasenaAdministradorInicial = "Admin#2026";
+
     private static readonly string[] CategoriasIniciales = { "Electrónica", "Hogar", "Ropa", "Alimentos" };
 
     public static ContenedorServicios Crear()
@@ -24,10 +34,12 @@ public static class FabricaServicios
         var repositorioUsuarios = new RepositorioUsuariosMemoria();
         var repositorioAuditoria = new RepositorioAuditoriaMemoria();
 
-        // Categorías de partida, cargadas directo en el repositorio (no son una acción de un usuario,
+        // Datos de partida, cargados directo en los repositorios (no son una acción de un usuario,
         // así que no quedan en la auditoría).
         foreach (var nombre in CategoriasIniciales)
             repositorioCategorias.Agregar(new Categoria { Name = nombre });
+
+        SembrarAdministrador(repositorioUsuarios);
 
         var sesion = new SesionUsuario();
         var auditoria = new ServicioAuditoria(repositorioAuditoria, sesion);
@@ -55,5 +67,19 @@ public static class FabricaServicios
         return new ContenedorServicios(
             productos, categorias, clientes, ordenes, autorizaciones, reportes,
             usuarios, configuracion, auditoria, autenticacion, sesion);
+    }
+
+    private static void SembrarAdministrador(RepositorioUsuariosMemoria repositorio)
+    {
+        var (hash, sal) = HasheadorContrasenas.Crear(ContrasenaAdministradorInicial);
+
+        repositorio.Agregar(new Usuario
+        {
+            UserName = UsuarioAdministradorInicial,
+            PasswordHash = hash,
+            PasswordSalt = sal,
+            Role = RolUsuario.Administrador,
+            MustChangePassword = true
+        });
     }
 }

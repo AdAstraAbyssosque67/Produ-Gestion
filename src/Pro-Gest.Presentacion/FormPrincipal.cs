@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Pro_Gest.Negocio;
+using Pro_Gest.Negocio.Seguridad;
 using Pro_Gest.Presentacion.Controles;
 using Pro_Gest.Presentacion.Dialogos;
 using Pro_Gest.Presentacion.Vistas;
@@ -9,6 +10,7 @@ namespace Pro_Gest.Presentacion;
 /// <summary>
 /// Ventana principal: menú lateral oscuro agrupado en Operaciones, Administración y Cuenta,
 /// encabezado con ruta y usuario, y área de contenido con las vistas.
+/// El menú solo muestra las secciones para las que el rol de la cuenta tiene permiso.
 /// No tiene lógica de negocio: solo navegación, cierre de sesión y cambio de contraseña.
 /// </summary>
 [DesignerCategory("Code")]
@@ -106,31 +108,7 @@ public class FormPrincipal : Form
             Padding = new Padding(0)
         };
 
-        // Iconos de la fuente Segoe MDL2 Assets (incluida en Windows).
-        AgregarGrupo(navegacion, "OPERACIONES");
-        var botonInicio = AgregarSeccion(navegacion, "Panel de ventas", "\uE80F", new VistaDashboard(_servicios));
-        AgregarSeccion(navegacion, "Órdenes de venta", "\uE7BF", new VistaOrdenes(_servicios));
-        AgregarSeccion(navegacion, "Clientes", "\uE716", new VistaClientes(_servicios.Clientes));
-        AgregarSeccion(navegacion, "Productos", "\uE719",
-            new VistaProductos(_servicios.Productos, _servicios.Categorias));
-        AgregarSeccion(navegacion, "Categorías", "\uE8FD", new VistaCategorias(_servicios.Categorias));
-        AgregarSeccion(navegacion, "Autorizaciones", "\uE73E", new VistaAutorizaciones(_servicios));
-        AgregarSeccion(navegacion, "Reportes", "\uE9D9", new VistaReportes(_servicios.Reportes));
-
-        // Auditoría, usuarios y configuración solo para administradores:
-        // si no lo es, estas vistas ni siquiera se crean.
-        if (_servicios.Sesion.EsAdministrador)
-        {
-            AgregarSeccion(navegacion, "Auditoría", "\uE81C", new VistaAuditoria(_servicios.Auditoria));
-
-            AgregarGrupo(navegacion, "ADMINISTRACIÓN");
-            AgregarSeccion(navegacion, "Usuarios y roles", "\uE77B", new VistaUsuarios(_servicios.Usuarios));
-            AgregarSeccion(navegacion, "Configuración", "\uE713", new VistaConfiguracion(_servicios.Configuracion));
-        }
-
-        AgregarGrupo(navegacion, "CUENTA");
-        AgregarAccion(navegacion, "Cambiar contraseña", "\uE72E", AlCambiarContrasena);
-        AgregarAccion(navegacion, "Cerrar sesión", "\uE7E8", AlCerrarSesion);
+        var primeraSeccion = ConstruirMenu(navegacion);
 
         var menu = new Panel { Dock = DockStyle.Left, Width = 230, BackColor = Tema.Menu };
         menu.Controls.Add(navegacion);   // Fill primero
@@ -142,7 +120,63 @@ public class FormPrincipal : Form
         ResumeLayout(false);
 
         AplicarNombreNegocio();
-        MostrarSeccion(botonInicio);     // La aplicación abre en el panel de ventas.
+
+        // La aplicación abre en la primera sección a la que la cuenta tiene acceso.
+        if (primeraSeccion is not null)
+            MostrarSeccion(primeraSeccion);
+    }
+
+    /// <summary>
+    /// Arma el menú según los permisos del rol. Una sección sin permiso ni siquiera se crea,
+    /// y un grupo sin ninguna sección visible no muestra su título.
+    /// </summary>
+    private BotonMenu? ConstruirMenu(FlowLayoutPanel navegacion)
+    {
+        var sesion = _servicios.Sesion;
+        BotonMenu? primera = null;
+
+        void Agregar(Permiso permiso, string texto, string glifo, Func<UserControl> crearVista)
+        {
+            if (!sesion.TienePermiso(permiso))
+                return;
+
+            var boton = AgregarSeccion(navegacion, texto, glifo, crearVista());
+            primera ??= boton;
+        }
+
+        // Iconos de la fuente Segoe MDL2 Assets (incluida en Windows).
+        var permisosOperaciones = new[]
+        {
+            Permiso.VerPanel, Permiso.GestionarOrdenes, Permiso.GestionarClientes, Permiso.GestionarProductos,
+            Permiso.GestionarCategorias, Permiso.VerAutorizaciones, Permiso.VerReportes, Permiso.VerAuditoria
+        };
+
+        if (permisosOperaciones.Any(sesion.TienePermiso))
+            AgregarGrupo(navegacion, "OPERACIONES");
+
+        Agregar(Permiso.VerPanel, "Panel de ventas", "\uE80F", () => new VistaDashboard(_servicios));
+        Agregar(Permiso.GestionarOrdenes, "Órdenes de venta", "\uE7BF", () => new VistaOrdenes(_servicios));
+        Agregar(Permiso.GestionarClientes, "Clientes", "\uE716", () => new VistaClientes(_servicios.Clientes));
+        Agregar(Permiso.GestionarProductos, "Productos", "\uE719",
+            () => new VistaProductos(_servicios.Productos, _servicios.Categorias));
+        Agregar(Permiso.GestionarCategorias, "Categorías", "\uE8FD", () => new VistaCategorias(_servicios.Categorias));
+        Agregar(Permiso.VerAutorizaciones, "Autorizaciones", "\uE73E", () => new VistaAutorizaciones(_servicios));
+        Agregar(Permiso.VerReportes, "Reportes", "\uE9D9", () => new VistaReportes(_servicios.Reportes));
+        Agregar(Permiso.VerAuditoria, "Auditoría", "\uE81C", () => new VistaAuditoria(_servicios.Auditoria));
+
+        if (sesion.TienePermiso(Permiso.GestionarUsuarios) || sesion.TienePermiso(Permiso.GestionarConfiguracion))
+            AgregarGrupo(navegacion, "ADMINISTRACIÓN");
+
+        Agregar(Permiso.GestionarUsuarios, "Usuarios y roles", "\uE77B", () => new VistaUsuarios(_servicios.Usuarios));
+        Agregar(Permiso.GestionarConfiguracion, "Configuración", "\uE713",
+            () => new VistaConfiguracion(_servicios.Configuracion));
+
+        // Estas dos acciones las tiene cualquier cuenta.
+        AgregarGrupo(navegacion, "CUENTA");
+        AgregarAccion(navegacion, "Cambiar contraseña", "\uE72E", AlCambiarContrasena);
+        AgregarAccion(navegacion, "Cerrar sesión", "\uE7E8", AlCerrarSesion);
+
+        return primera;
     }
 
     private static void AgregarGrupo(FlowLayoutPanel navegacion, string texto)

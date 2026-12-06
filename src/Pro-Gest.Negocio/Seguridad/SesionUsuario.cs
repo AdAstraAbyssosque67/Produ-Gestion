@@ -17,7 +17,14 @@ public class SesionUsuario
 
     public bool EsAdministrador => UsuarioActual?.Role == RolUsuario.Administrador;
 
+    /// <summary>True si el usuario entró con una contraseña temporal y debe cambiarla.</summary>
+    public bool DebeCambiarContrasena => UsuarioActual?.MustChangePassword == true;
+
     public string NombreUsuarioActual => UsuarioActual?.UserName ?? UsuarioDelSistema;
+
+    /// <summary>Indica si el rol de quien tiene la sesión puede entrar a una sección.</summary>
+    public bool TienePermiso(Permiso permiso) =>
+        UsuarioActual is not null && PermisosPorRol.Tiene(UsuarioActual.Role, permiso);
 
     public void Iniciar(Usuario usuario)
     {
@@ -28,8 +35,16 @@ public class SesionUsuario
         {
             Id = usuario.Id,
             UserName = usuario.UserName,
-            Role = usuario.Role
+            Role = usuario.Role,
+            MustChangePassword = usuario.MustChangePassword
         };
+    }
+
+    /// <summary>Se llama cuando el usuario ya cambió su contraseña temporal.</summary>
+    public void ContrasenaCambiada()
+    {
+        if (UsuarioActual is not null)
+            UsuarioActual.MustChangePassword = false;
     }
 
     public void Cerrar() => UsuarioActual = null;
