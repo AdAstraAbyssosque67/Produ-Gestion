@@ -1,13 +1,21 @@
-﻿// src/Pro-Gest.Negocio/Validacion/ValidadorProducto.cs
+using Pro_Gest.AccesoDatos.Contratos;
 using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Validacion;
 
-// 
-// Aplica las reglas de negocio de un producto. No conoce la interfaz ni el almacenamiento.
-// 
+/// <summary>
+/// Aplica las reglas de negocio de un producto. No conoce la interfaz ni cómo se almacenan los datos.
+/// </summary>
 public class ValidadorProducto
 {
+    private readonly IRepositorioCategorias _categorias;
+
+    public ValidadorProducto(IRepositorioCategorias categorias)
+    {
+        ArgumentNullException.ThrowIfNull(categorias);
+        _categorias = categorias;
+    }
+
     public ResultadoValidacion Validar(Producto producto)
     {
         // Producto null es un error de programación, no un dato inválido del usuario.
@@ -27,11 +35,15 @@ public class ValidadorProducto
         if (producto.Stock < 0)
             errores.Add("El stock no puede ser negativo.");
 
-        // Regla 4: categoría asignada y existente en el catálogo (comparación exacta).
+        // Regla 4: categoría asignada y existente entre las categorías registradas (comparación exacta).
         if (string.IsNullOrWhiteSpace(producto.Category))
+        {
             errores.Add("Debe asignar una categoría al producto.");
-        else if (!CategoriasProducto.Todas.Contains(producto.Category, StringComparer.Ordinal))
+        }
+        else if (!_categorias.Items.Any(c => string.Equals(c.Name, producto.Category, StringComparison.Ordinal)))
+        {
             errores.Add($"La categoría '{producto.Category}' no existe.");
+        }
 
         return new ResultadoValidacion(errores);
     }

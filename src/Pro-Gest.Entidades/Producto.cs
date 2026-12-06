@@ -1,13 +1,12 @@
-﻿// src/Pro-Gest.Entidades/Producto.cs
 namespace Pro_Gest.Entidades;
 
-// 
-// Entidad que representa un producto. Solo contiene datos:
-// las reglas de negocio viven en la capa Negocio.
-// 
-public class Producto
+/// <summary>
+/// Entidad que representa un producto. Solo contiene datos:
+/// las reglas de negocio viven en la capa Negocio.
+/// </summary>
+public class Producto : IEntidad
 {
-    // Identificador único; lo asignará la capa de datos (Fase 3), nunca la interfaz.
+    // Identificador único; lo asigna el repositorio.
     public int Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
@@ -18,5 +17,6 @@ public class Producto
     // int con signo a propósito: la regla "nunca negativo" la valida Negocio.
     public int Stock { get; set; }
 
+    // Nombre de una categoría existente (se valida contra las categorías registradas).
     public string Category { get; set; } = string.Empty;
 }

@@ -15,4 +15,8 @@
 	  <ProjectReference Include="..\Pro-Gest.Negocio\Pro-Gest.Negocio.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <PackageReference Include="LiveChartsCore.SkiaSharpView.WinForms" Version="2.2.0" />
+	</ItemGroup>
+
 </Project>
