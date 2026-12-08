@@ -7,10 +7,10 @@ using Pro_Gest.Presentacion.Dialogos;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>
-/// Órdenes de venta: lista (la más reciente primero) y, debajo, el detalle de la orden elegida.
-/// Un administrador anula directamente; los demás usuarios solicitan la anulación.
-/// </summary>
+// 
+// Órdenes de venta: lista (la más reciente primero) y, debajo, el detalle de la orden elegida.
+// Un administrador anula directamente; los demás usuarios solicitan la anulación.
+// 
 [DesignerCategory("Code")]
 internal sealed class VistaOrdenes : UserControl
 {
@@ -205,7 +205,7 @@ internal sealed class VistaOrdenes : UserControl
         }
     }
 
-    /// <summary>Si el resultado trae errores los muestra todos juntos y devuelve false.</summary>
+    // Si el resultado trae errores los muestra todos juntos y devuelve false.
     private bool MostrarSiHayErrores(ResultadoValidacion resultado, string titulo)
     {
         if (resultado.EsValido)

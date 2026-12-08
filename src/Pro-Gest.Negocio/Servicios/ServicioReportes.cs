@@ -4,10 +4,10 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>
-/// Reportes de solo lectura: ventas por período, productos con poco stock y valor del inventario.
-/// Los cálculos viven aquí (y no en la pantalla) para poder probarlos.
-/// </summary>
+// 
+// Reportes de solo lectura: ventas por período, productos con poco stock y valor del inventario.
+// Los cálculos viven aquí (y no en la pantalla) para poder probarlos.
+// 
 public class ServicioReportes
 {
     private readonly IRepositorioOrdenes _ordenes;
@@ -33,7 +33,7 @@ public class ServicioReportes
             ? ResultadoValidacion.Fallido("La fecha inicial no puede ser posterior a la fecha final.")
             : ResultadoValidacion.Exitoso();
 
-    /// <summary>Ventas completadas entre dos fechas (ambas incluidas). Las órdenes anuladas no cuentan.</summary>
+    // Ventas completadas entre dos fechas (ambas incluidas). Las órdenes anuladas no cuentan.
     public ResumenVentas VentasPorPeriodo(DateTime desde, DateTime hasta)
     {
         if (desde.Date > hasta.Date)
@@ -54,7 +54,7 @@ public class ServicioReportes
         return new ResumenVentas(dias, completadas.Count, completadas.Sum(o => o.Total));
     }
 
-    /// <summary>Productos cuyo stock es igual o menor al umbral de la configuración, del más escaso al menos.</summary>
+    // Productos cuyo stock es igual o menor al umbral de la configuración, del más escaso al menos.
     public IReadOnlyList<Producto> ProductosConPocoStock()
     {
         int umbral = _configuracion.UmbralStockBajo;
@@ -74,7 +74,7 @@ public class ServicioReportes
             .ToList();
     }
 
-    /// <summary>Valor del inventario (precio por stock) agrupado por categoría.</summary>
+    // Valor del inventario (precio por stock) agrupado por categoría.
     public ResumenInventario ValorInventario()
     {
         var categorias = _productos.Items

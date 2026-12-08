@@ -2,15 +2,13 @@ using System.ComponentModel;
 using Pro_Gest.Negocio;
 using Pro_Gest.Negocio.Validacion;
 using Pro_Gest.Presentacion.Controles;
-using Pro_Gest.Presentacion.Dialogos;
 
 namespace Pro_Gest.Presentacion;
 
-/// <summary>
-/// Pantalla de inicio de sesión: solo sirve para entrar. Las cuentas las crea un administrador
-/// desde "Usuarios y roles". Si la cuenta tiene una contraseña temporal, obliga a cambiarla antes de entrar.
-/// No contiene lógica de seguridad: delega todo en ServicioAutenticacion.
-/// </summary>
+// 
+// Pantalla de inicio de sesión: solo sirve para entrar. Las cuentas las crea un administrador
+// desde "Usuarios y roles". No contiene lógica de seguridad: delega todo en ServicioAutenticacion.
+// 
 [DesignerCategory("Code")]
 internal sealed class FormLogin : Form
 {
@@ -47,20 +45,25 @@ internal sealed class FormLogin : Form
 
         // ----- Cabecera oscura, igual que el menú lateral -----
         var cabecera = new Panel { Dock = DockStyle.Top, Height = 96, BackColor = Tema.Menu };
+
+        var logo = new LogoMarca { Location = new Point(Margen, 28), Size = new Size(40, 40) };
+        logo.Nombre = _servicios.Configuracion.NombreNegocio;
+        cabecera.Controls.Add(logo);
+
         cabecera.Controls.Add(new Label
         {
             Text = _servicios.Configuracion.NombreNegocio,
             Font = Tema.FuenteMarca,
             ForeColor = Color.White,
             AutoSize = true,
-            Location = new Point(Margen, 22)
+            Location = new Point(Margen + 52, 22)
         });
         cabecera.Controls.Add(new Label
         {
             Text = "Ingrese sus credenciales para continuar.",
             ForeColor = Tema.TextoMenu,
             AutoSize = true,
-            Location = new Point(Margen, 58)
+            Location = new Point(Margen + 52, 56)
         });
         Controls.Add(cabecera);
 
@@ -97,7 +100,7 @@ internal sealed class FormLogin : Form
         ResumeLayout(false);
     }
 
-    /// <summary>Coloca una etiqueta con su caja de texto y devuelve la posición vertical del siguiente campo.</summary>
+    // Coloca una etiqueta con su caja de texto y devuelve la posición vertical del siguiente campo.
     private int AgregarCampo(string etiqueta, TextBox caja, int y)
     {
         var rotulo = FabricaControles.CrearEtiqueta(etiqueta);
@@ -129,32 +132,13 @@ internal sealed class FormLogin : Form
         if (!resultado.EsValido)
         {
             _lblError.Text = string.Join(Environment.NewLine, resultado.Errores);
-            RestablecerContrasena();
-            return;
-        }
 
-        // Cuenta con contraseña temporal: sin cambiarla no se entra al sistema.
-        if (_servicios.Sesion.DebeCambiarContrasena && !CambiarContrasenaObligatorio())
-        {
-            _servicios.Autenticacion.CerrarSesion();
-            _lblError.Text = "Debe cambiar la contraseña temporal para poder entrar.";
-            RestablecerContrasena();
+            // Tras un fallo, la contraseña se borra para no dejarla a la vista.
+            _txtContrasena.Clear();
+            _txtContrasena.Focus();
             return;
         }
 
         DialogResult = DialogResult.OK;   // Cierra el formulario y avisa que se entró.
-    }
-
-    private bool CambiarContrasenaObligatorio()
-    {
-        using var dialogo = new FormCambiarContrasena(_servicios.Autenticacion, obligatorio: true);
-        return dialogo.ShowDialog(this) == DialogResult.OK;
-    }
-
-    // Tras un fallo, la contraseña se borra para no dejarla a la vista.
-    private void RestablecerContrasena()
-    {
-        _txtContrasena.Clear();
-        _txtContrasena.Focus();
     }
 }

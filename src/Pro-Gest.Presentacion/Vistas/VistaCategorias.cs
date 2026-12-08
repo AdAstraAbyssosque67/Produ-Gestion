@@ -6,7 +6,7 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>Registrar, editar, eliminar y listar categorías.</summary>
+// Registrar, editar, eliminar y listar categorías.
 [DesignerCategory("Code")]
 internal sealed class VistaCategorias : VistaCrudBase<Categoria>
 {

@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 
 namespace Pro_Gest.Negocio.Seguridad;
 
-/// <summary>
-/// Guarda contraseñas de forma segura con PBKDF2 (incluido en .NET, sin paquetes externos).
-/// Cada contraseña lleva su propia sal aleatoria: dos usuarios con la misma contraseña tienen hashes distintos.
-/// </summary>
+// 
+// Guarda contraseñas de forma segura con PBKDF2 (incluido en .NET, sin paquetes externos).
+// Cada contraseña lleva su propia sal aleatoria: dos usuarios con la misma contraseña tienen hashes distintos.
+// 
 public static class HasheadorContrasenas
 {
     private const int TamanoSal = 16;
@@ -14,7 +14,7 @@ public static class HasheadorContrasenas
     // Iteraciones recomendadas por OWASP para PBKDF2 con SHA-256.
     private const int Iteraciones = 600_000;
 
-    /// <summary>Genera la sal y el hash (ambos en Base64) de una contraseña.</summary>
+    // Genera la sal y el hash (ambos en Base64) de una contraseña.
     public static (string Hash, string Sal) Crear(string contrasena)
     {
         ArgumentNullException.ThrowIfNull(contrasena);
@@ -26,7 +26,7 @@ public static class HasheadorContrasenas
         return (Convert.ToBase64String(hash), Convert.ToBase64String(sal));
     }
 
-    /// <summary>Comprueba una contraseña contra el hash y la sal guardados.</summary>
+    // Comprueba una contraseña contra el hash y la sal guardados.
     public static bool Verificar(string contrasena, string hashBase64, string salBase64)
     {
         ArgumentNullException.ThrowIfNull(contrasena);

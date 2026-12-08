@@ -1,9 +1,9 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>
-/// Entidad que representa un producto. Solo contiene datos:
-/// las reglas de negocio viven en la capa Negocio.
-/// </summary>
+// 
+// Entidad que representa un producto. Solo contiene datos:
+// las reglas de negocio viven en la capa Negocio.
+// 
 public class Producto : IEntidad
 {
     // Identificador único; lo asigna el repositorio.

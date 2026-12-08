@@ -6,11 +6,11 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>
-/// Órdenes de venta. Al registrar una orden se descuenta el stock de los productos;
-/// al anularla se devuelve. Todo se valida antes de tocar nada, así una orden
-/// nunca queda a medias.
-/// </summary>
+// 
+// Órdenes de venta. Al registrar una orden se descuenta el stock de los productos;
+// al anularla se devuelve. Todo se valida antes de tocar nada, así una orden
+// nunca queda a medias.
+// 
 public class ServicioOrdenes
 {
     private const string EntidadAuditada = "Orden";
@@ -44,13 +44,13 @@ public class ServicioOrdenes
         _reloj = reloj ?? TimeProvider.System;
     }
 
-    /// <summary>Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.</summary>
+    // Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.
     public BindingList<OrdenVenta> Ordenes => _ordenes.Items;
 
-    /// <summary>
-    /// Registra una orden. De cada línea solo se usan ProductId y Quantity:
-    /// el nombre y el precio se copian del producto en este momento.
-    /// </summary>
+    // 
+    // Registra una orden. De cada línea solo se usan ProductId y Quantity:
+    // el nombre y el precio se copian del producto en este momento.
+    // 
     public ResultadoValidacion Registrar(int clienteId, IReadOnlyCollection<LineaOrden> lineas)
     {
         ArgumentNullException.ThrowIfNull(lineas);
@@ -127,10 +127,10 @@ public class ServicioOrdenes
         return ResultadoValidacion.Exitoso();
     }
 
-    /// <summary>
-    /// Anula una orden y devuelve el stock. Solo un administrador puede hacerlo;
-    /// los demás usuarios deben pedir la autorización (ServicioAutorizaciones).
-    /// </summary>
+    // 
+    // Anula una orden y devuelve el stock. Solo un administrador puede hacerlo;
+    // los demás usuarios deben pedir la autorización (ServicioAutorizaciones).
+    // 
     public ResultadoValidacion Anular(int ordenId, string motivo)
     {
         if (!_sesion.EsAdministrador)

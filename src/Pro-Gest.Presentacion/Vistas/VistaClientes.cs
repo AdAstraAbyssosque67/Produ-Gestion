@@ -6,7 +6,7 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>Registrar, editar, eliminar y listar clientes.</summary>
+// Registrar, editar, eliminar y listar clientes.
 [DesignerCategory("Code")]
 internal sealed class VistaClientes : VistaCrudBase<Cliente>
 {

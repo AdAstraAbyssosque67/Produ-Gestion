@@ -1,9 +1,9 @@
 namespace Pro_Gest.Negocio.Validacion;
 
-/// <summary>
-/// Resultado inmutable de una operación de negocio: éxito o lista de errores.
-/// Se usa tanto para validar datos como para informar por qué no se pudo registrar, editar o eliminar.
-/// </summary>
+// 
+// Resultado inmutable de una operación de negocio: éxito o lista de errores.
+// Se usa tanto para validar datos como para informar por qué no se pudo registrar, editar o eliminar.
+// 
 public sealed class ResultadoValidacion
 {
     public ResultadoValidacion(IEnumerable<string> errores)

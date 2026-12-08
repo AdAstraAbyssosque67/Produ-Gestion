@@ -5,7 +5,7 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>Reportes de solo lectura: ventas por período, productos con poco stock y valor del inventario.</summary>
+// Reportes de solo lectura: ventas por período, productos con poco stock y valor del inventario.
 [DesignerCategory("Code")]
 internal sealed class VistaReportes : UserControl
 {
@@ -184,7 +184,7 @@ internal sealed class VistaReportes : UserControl
         _lblResumen.Text = $"{resumen.Unidades} unidad(es) | valor total {resumen.Valor:N2}";
     }
 
-    /// <summary>Cambia las columnas de la grilla según el reporte y le asigna los datos.</summary>
+    // Cambia las columnas de la grilla según el reporte y le asigna los datos.
     private void Mostrar(object datos, params DataGridViewColumn[] columnas)
     {
         _grilla.DataSource = null;

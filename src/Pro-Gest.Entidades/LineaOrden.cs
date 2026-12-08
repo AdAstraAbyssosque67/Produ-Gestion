@@ -1,10 +1,10 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>
-/// Una línea de una orden: un producto y la cantidad vendida.
-/// Guarda una copia del nombre y del precio del producto en el momento de la venta,
-/// para que cambiar el producto después no altere las ventas antiguas.
-/// </summary>
+// 
+// Una línea de una orden: un producto y la cantidad vendida.
+// Guarda una copia del nombre y del precio del producto en el momento de la venta,
+// para que cambiar el producto después no altere las ventas antiguas.
+// 
 public class LineaOrden
 {
     public int ProductId { get; set; }

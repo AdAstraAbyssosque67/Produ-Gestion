@@ -1,11 +1,11 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Estado de una orden de venta.</summary>
+// Estado de una orden de venta.
 public enum EstadoOrden
 {
-    /// <summary>La venta se realizó y el stock fue descontado.</summary>
+    // La venta se realizó y el stock fue descontado.
     Completada,
 
-    /// <summary>La venta se anuló y el stock fue devuelto.</summary>
+    // La venta se anuló y el stock fue devuelto.
     Anulada
 }

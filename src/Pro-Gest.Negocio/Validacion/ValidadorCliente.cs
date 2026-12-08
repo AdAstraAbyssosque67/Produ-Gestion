@@ -3,7 +3,7 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Validacion;
 
-/// <summary>Reglas de negocio de un cliente.</summary>
+// Reglas de negocio de un cliente.
 public class ValidadorCliente
 {
     private readonly IRepositorioClientes _clientes;

@@ -1,6 +1,6 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Cliente registrado en el sistema.</summary>
+// Cliente registrado en el sistema.
 public class Cliente : IEntidad
 {
     public int Id { get; set; }

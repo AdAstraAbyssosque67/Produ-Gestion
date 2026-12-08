@@ -1,6 +1,6 @@
 namespace Pro_Gest.Presentacion.Controles;
 
-/// <summary>Piezas de interfaz adicionales que completan a FabricaControles y Mensajes.</summary>
+// Piezas de interfaz adicionales que completan a FabricaControles y Mensajes.
 internal static class ControlesExtra
 {
     public static readonly Font FuenteValor = new("Segoe UI Semibold", 20f);

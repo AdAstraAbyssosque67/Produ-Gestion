@@ -1,6 +1,6 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Entrada del historial de auditoría: quién hizo qué y cuándo.</summary>
+// Entrada del historial de auditoría: quién hizo qué y cuándo.
 public class RegistroAuditoria : IEntidad
 {
     public int Id { get; set; }

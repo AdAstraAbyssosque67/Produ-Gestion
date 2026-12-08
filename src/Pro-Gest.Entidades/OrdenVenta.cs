@@ -1,6 +1,6 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Orden de venta: un cliente, una o más líneas y un total.</summary>
+// Orden de venta: un cliente, una o más líneas y un total.
 public class OrdenVenta : IEntidad
 {
     public int Id { get; set; }

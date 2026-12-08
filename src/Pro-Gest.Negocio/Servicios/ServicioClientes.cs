@@ -5,7 +5,7 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>Gestiona los clientes: valida, guarda y deja constancia en la auditoría.</summary>
+// Gestiona los clientes: valida, guarda y deja constancia en la auditoría.
 public class ServicioClientes
 {
     private const string EntidadAuditada = "Cliente";
@@ -32,7 +32,7 @@ public class ServicioClientes
         _auditor = auditor;
     }
 
-    /// <summary>Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.</summary>
+    // Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.
     public BindingList<Cliente> Clientes => _repositorio.Items;
 
     public ResultadoValidacion Registrar(Cliente cliente)

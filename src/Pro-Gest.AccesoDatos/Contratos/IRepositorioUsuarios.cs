@@ -4,6 +4,6 @@ namespace Pro_Gest.AccesoDatos.Contratos;
 
 public interface IRepositorioUsuarios : IRepositorio<Usuario>
 {
-    /// <summary>Busca por nombre de usuario sin distinguir mayúsculas. Devuelve una copia o null.</summary>
+    // Busca por nombre de usuario sin distinguir mayúsculas. Devuelve una copia o null.
     Usuario? ObtenerPorNombre(string nombreUsuario);
 }

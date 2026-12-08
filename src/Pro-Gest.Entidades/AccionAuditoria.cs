@@ -1,6 +1,6 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Tipo de acción que queda registrada en la auditoría.</summary>
+// Tipo de acción que queda registrada en la auditoría.
 public enum AccionAuditoria
 {
     Alta,

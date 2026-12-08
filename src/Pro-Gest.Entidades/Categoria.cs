@@ -1,6 +1,6 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Categoría a la que pertenece un producto.</summary>
+// Categoría a la que pertenece un producto.
 public class Categoria : IEntidad
 {
     public int Id { get; set; }

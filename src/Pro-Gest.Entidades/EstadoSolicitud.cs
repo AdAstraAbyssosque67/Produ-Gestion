@@ -1,6 +1,6 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>Estado de una solicitud de autorización.</summary>
+// Estado de una solicitud de autorización.
 public enum EstadoSolicitud
 {
     Pendiente,

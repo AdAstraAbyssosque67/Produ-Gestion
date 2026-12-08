@@ -1,9 +1,9 @@
 namespace Pro_Gest.Entidades;
 
-/// <summary>
-/// Solicitud de un usuario (sin rol de administrador) para anular una orden.
-/// Un administrador la aprueba o la rechaza en la sección Autorizaciones.
-/// </summary>
+// 
+// Solicitud de un usuario (sin rol de administrador) para anular una orden.
+// Un administrador la aprueba o la rechaza en la sección Autorizaciones.
+// 
 public class SolicitudAnulacion : IEntidad
 {
     public int Id { get; set; }

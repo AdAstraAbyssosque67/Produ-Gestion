@@ -5,10 +5,10 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>
-/// Punto de entrada de la interfaz para los productos: valida las reglas y, si pasan,
-/// guarda el cambio y deja constancia en la auditoría.
-/// </summary>
+// 
+// Punto de entrada de la interfaz para los productos: valida las reglas y, si pasan,
+// guarda el cambio y deja constancia en la auditoría.
+// 
 public class ServicioProductos
 {
     private const string EntidadAuditada = "Producto";
@@ -35,7 +35,7 @@ public class ServicioProductos
         _auditor = auditor;
     }
 
-    /// <summary>Lista para enlazar al DataGridView. No agregar ni quitar elementos directamente.</summary>
+    // Lista para enlazar al DataGridView. No agregar ni quitar elementos directamente.
     public BindingList<Producto> Productos => _repositorio.Items;
 
     public ResultadoValidacion Registrar(Producto producto)

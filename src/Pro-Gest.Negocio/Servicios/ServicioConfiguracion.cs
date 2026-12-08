@@ -4,10 +4,10 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>
-/// Ajustes de la aplicación (en memoria): nombre del negocio y umbral de stock bajo.
-/// Solo un administrador puede cambiarlos.
-/// </summary>
+// 
+// Ajustes de la aplicación (en memoria): nombre del negocio y umbral de stock bajo.
+// Solo un administrador puede cambiarlos.
+// 
 public class ServicioConfiguracion
 {
     public const string NombreNegocioPredeterminado = "Gestión de Productos";
@@ -29,10 +29,10 @@ public class ServicioConfiguracion
 
     public string NombreNegocio { get; private set; } = NombreNegocioPredeterminado;
 
-    /// <summary>Un producto con este stock o menos se considera "con poco stock".</summary>
+    // Un producto con este stock o menos se considera "con poco stock".
     public int UmbralStockBajo { get; private set; } = UmbralStockBajoPredeterminado;
 
-    /// <summary>Se dispara cuando se guarda una configuración nueva, para que la interfaz se actualice.</summary>
+    // Se dispara cuando se guarda una configuración nueva, para que la interfaz se actualice.
     public event EventHandler? Cambio;
 
     public ResultadoValidacion Guardar(string nombreNegocio, int umbralStockBajo)

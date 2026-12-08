@@ -5,7 +5,7 @@ using Pro_Gest.Negocio.Seguridad;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>Registra y expone el historial de auditoría. Es de solo lectura para la interfaz.</summary>
+// Registra y expone el historial de auditoría. Es de solo lectura para la interfaz.
 public class ServicioAuditoria : IAuditor
 {
     private readonly IRepositorioAuditoria _repositorio;
@@ -22,7 +22,7 @@ public class ServicioAuditoria : IAuditor
         _reloj = reloj ?? TimeProvider.System;   // Inyectable para poder probar con una hora fija.
     }
 
-    /// <summary>Lista para mostrar en pantalla. No agregar ni quitar elementos directamente.</summary>
+    // Lista para mostrar en pantalla. No agregar ni quitar elementos directamente.
     public BindingList<RegistroAuditoria> Registros => _repositorio.Registros;
 
     public void Registrar(AccionAuditoria accion, string entidad, int? entidadId, string detalle, string? usuario = null)

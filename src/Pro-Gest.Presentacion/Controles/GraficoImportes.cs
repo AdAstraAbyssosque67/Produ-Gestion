@@ -6,10 +6,10 @@ using SkiaSharp;
 
 namespace Pro_Gest.Presentacion.Controles;
 
-/// <summary>
-/// Gráfico de columnas con los importes de las últimas ventas. Es el ÚNICO archivo que usa LiveCharts:
-/// si algún día cambia la librería, solo hay que tocar este.
-/// </summary>
+// 
+// Gráfico de columnas con los importes de las últimas ventas. Es el ÚNICO archivo que usa LiveCharts:
+// si algún día cambia la librería, solo hay que tocar este.
+// 
 internal sealed class GraficoImportes : UserControl
 {
     private readonly CartesianChart _grafico = new();

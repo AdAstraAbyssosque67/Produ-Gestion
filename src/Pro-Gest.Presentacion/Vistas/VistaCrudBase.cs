@@ -5,12 +5,12 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>
-/// Esqueleto común de las vistas con registrar / editar / eliminar:
-/// tarjeta de formulario arriba y grilla de solo lectura abajo.
-/// Al elegir una fila, sus datos pasan al formulario y se habilitan Guardar cambios y Eliminar.
-/// Las subclases solo declaran sus campos y llaman al servicio: no contienen reglas de negocio.
-/// </summary>
+// 
+// Esqueleto común de las vistas con registrar / editar / eliminar:
+// tarjeta de formulario arriba y grilla de solo lectura abajo.
+// Al elegir una fila, sus datos pasan al formulario y se habilitan Guardar cambios y Eliminar.
+// Las subclases solo declaran sus campos y llaman al servicio: no contienen reglas de negocio.
+// 
 [DesignerCategory("Code")]
 internal abstract class VistaCrudBase<T> : UserControl where T : class, IEntidad
 {
@@ -27,10 +27,10 @@ internal abstract class VistaCrudBase<T> : UserControl where T : class, IEntidad
 
     private T? _seleccionado;
 
-    /// <summary>Título de la tarjeta del formulario.</summary>
+    // Título de la tarjeta del formulario.
     protected abstract string TituloFormulario { get; }
 
-    /// <summary>Lista observable que muestra la grilla (la del servicio, sin copias).</summary>
+    // Lista observable que muestra la grilla (la del servicio, sin copias).
     protected abstract BindingList<T> Origen { get; }
 
     protected abstract void ConstruirCampos(CamposFormulario campos);
@@ -47,13 +47,13 @@ internal abstract class VistaCrudBase<T> : UserControl where T : class, IEntidad
 
     protected abstract ResultadoValidacion Eliminar(T seleccionado);
 
-    /// <summary>Texto con artículo para la confirmación, por ejemplo: el producto 'Laptop'.</summary>
+    // Texto con artículo para la confirmación, por ejemplo: el producto 'Laptop'.
     protected abstract string Describir(T entidad);
 
-    /// <summary>
-    /// Cada subclase la llama al final de su constructor, cuando ya asignó sus servicios y controles.
-    /// (Llamarla desde el constructor de esta clase usaría campos de la subclase aún sin inicializar.)
-    /// </summary>
+    // 
+    // Cada subclase la llama al final de su constructor, cuando ya asignó sus servicios y controles.
+    // (Llamarla desde el constructor de esta clase usaría campos de la subclase aún sin inicializar.)
+    // 
     protected void Inicializar()
     {
         SuspendLayout();
@@ -239,7 +239,7 @@ internal abstract class VistaCrudBase<T> : UserControl where T : class, IEntidad
         LimpiarSeleccionYFormulario();
     }
 
-    /// <summary>Si hay errores, los muestra todos juntos y devuelve false.</summary>
+    // Si hay errores, los muestra todos juntos y devuelve false.
     private bool ResultadoCorrecto(ResultadoValidacion resultado, string titulo)
     {
         if (resultado.EsValido)

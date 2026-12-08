@@ -2,10 +2,10 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Seguridad;
 
-/// <summary>
-/// Tabla única de qué puede hacer cada rol. Para dar o quitar acceso a un rol,
-/// o para crear un rol nuevo, solo hay que cambiar esta tabla.
-/// </summary>
+// 
+// Tabla única de qué puede hacer cada rol. Para dar o quitar acceso a un rol,
+// o para crear un rol nuevo, solo hay que cambiar esta tabla.
+// 
 public static class PermisosPorRol
 {
     private static readonly Dictionary<RolUsuario, HashSet<Permiso>> Tabla = new()

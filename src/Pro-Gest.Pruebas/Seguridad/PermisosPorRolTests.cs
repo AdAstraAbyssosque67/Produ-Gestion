@@ -75,14 +75,13 @@ public class PermisosPorRolTests
     }
 
     [Fact]
-    public void Sesion_ContrasenaCambiada_QuitaLaMarcaDeContrasenaTemporal()
+    public void Sesion_ActualizarNombre_CambiaElNombreDeLaSesion()
     {
         var sesion = new SesionUsuario();
-        sesion.Iniciar(new Usuario { Id = 2, UserName = "ana", Role = RolUsuario.Usuario, MustChangePassword = true });
-        Assert.True(sesion.DebeCambiarContrasena);
+        sesion.Iniciar(new Usuario { Id = 2, UserName = "ana", Role = RolUsuario.Usuario });
 
-        sesion.ContrasenaCambiada();
+        sesion.ActualizarNombre("ana.perez");
 
-        Assert.False(sesion.DebeCambiarContrasena);
+        Assert.Equal("ana.perez", sesion.NombreUsuarioActual);
     }
 }

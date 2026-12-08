@@ -1,9 +1,9 @@
 namespace Pro_Gest.Presentacion.Controles;
 
-/// <summary>Pequeño cuadro de diálogo que pide un texto corto (por ejemplo, el motivo de una anulación).</summary>
+// Pequeño cuadro de diálogo que pide un texto corto (por ejemplo, el motivo de una anulación).
 internal static class DialogoMotivo
 {
-    /// <summary>Devuelve el texto escrito, o null si el usuario cancela.</summary>
+    // Devuelve el texto escrito, o null si el usuario cancela.
     public static string? Solicitar(IWin32Window propietario, string titulo, string pregunta)
     {
         using var formulario = new Form

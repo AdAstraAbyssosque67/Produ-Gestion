@@ -1,6 +1,6 @@
 namespace Pro_Gest.Presentacion.Controles;
 
-/// <summary>Tarjeta con un título, una cifra grande y una línea de detalle (por ejemplo "Clientes: 12").</summary>
+// Tarjeta con un título, una cifra grande y una línea de detalle (por ejemplo "Clientes: 12").
 internal sealed class TarjetaIndicador : PanelTarjeta
 {
     private readonly Label _lblTitulo = new();

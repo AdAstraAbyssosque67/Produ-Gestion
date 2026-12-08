@@ -1,9 +1,11 @@
-﻿// BotonMenu.cs
 using System.ComponentModel;
 
 namespace Pro_Gest.Presentacion;
 
-// Botón del menú lateral: icono + texto, con estados normal, hover y activo.
+// 
+// Botón del menú lateral: texto (y, si se indica, un icono) con estados normal, hover y activo.
+// La sección activa se pinta en negro, como en el menú de referencia.
+// 
 public class BotonMenu : Button
 {
     private bool _pasaElMouse;
@@ -54,21 +56,20 @@ public class BotonMenu : Button
         using (var fondo = new SolidBrush(colorFondo))
             g.FillRectangle(fondo, ClientRectangle);
 
-        // Barra de acento a la izquierda en la sección activa.
-        if (_activo)
+        var colorTexto = _activo ? Color.White : Tema.TextoMenu;
+        int xTexto = Escalar(22);
+
+        // El icono es opcional: sin él, el texto arranca más cerca del borde.
+        if (!string.IsNullOrEmpty(Glifo))
         {
-            using var barra = new SolidBrush(Tema.Acento);
-            g.FillRectangle(barra, 0, 0, Escalar(4), Height);
+            var zonaIcono = new Rectangle(Escalar(14), 0, Escalar(36), Height);
+            TextRenderer.DrawText(g, Glifo, Tema.FuenteIconos, zonaIcono, colorTexto,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            xTexto = Escalar(56);
         }
 
-        var zonaIcono = new Rectangle(Escalar(14), 0, Escalar(36), Height);
-        var zonaTexto = new Rectangle(Escalar(56), 0, Width - Escalar(56), Height);
-
-        TextRenderer.DrawText(g, Glifo, Tema.FuenteIconos, zonaIcono,
-            _activo ? Tema.Acento : Tema.TextoMenu,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-
-        TextRenderer.DrawText(g, Text, Font, zonaTexto, Tema.TextoMenu,
+        var zonaTexto = new Rectangle(xTexto, 0, Math.Max(0, Width - xTexto), Height);
+        TextRenderer.DrawText(g, Text, Font, zonaTexto, colorTexto,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
     }
 

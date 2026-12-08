@@ -6,10 +6,10 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>
-/// Autorizaciones de anulación: cualquier usuario con sesión puede pedir anular una orden,
-/// y un administrador la aprueba (la orden se anula) o la rechaza.
-/// </summary>
+// 
+// Autorizaciones de anulación: cualquier usuario con sesión puede pedir anular una orden,
+// y un administrador la aprueba (la orden se anula) o la rechaza.
+// 
 public class ServicioAutorizaciones
 {
     private const string EntidadAuditada = "Autorización";
@@ -43,7 +43,7 @@ public class ServicioAutorizaciones
         _reloj = reloj ?? TimeProvider.System;
     }
 
-    /// <summary>Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.</summary>
+    // Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.
     public BindingList<SolicitudAnulacion> Solicitudes => _solicitudes.Items;
 
     public ResultadoValidacion SolicitarAnulacion(int ordenId, string motivo)
@@ -89,7 +89,7 @@ public class ServicioAutorizaciones
         return ResultadoValidacion.Exitoso();
     }
 
-    /// <summary>Aprueba la solicitud y anula la orden. Solo un administrador.</summary>
+    // Aprueba la solicitud y anula la orden. Solo un administrador.
     public ResultadoValidacion Aprobar(int solicitudId)
     {
         var problema = ValidarResolucion(solicitudId, out var solicitud);
@@ -107,7 +107,7 @@ public class ServicioAutorizaciones
         return ResultadoValidacion.Exitoso();
     }
 
-    /// <summary>Rechaza la solicitud; la orden no cambia. Solo un administrador.</summary>
+    // Rechaza la solicitud; la orden no cambia. Solo un administrador.
     public ResultadoValidacion Rechazar(int solicitudId)
     {
         var problema = ValidarResolucion(solicitudId, out var solicitud);

@@ -5,10 +5,10 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio.Servicios;
 
-/// <summary>
-/// Gestiona las categorías. Impide eliminar o renombrar una categoría
-/// que ya tiene productos asignados, para no dejarlos con una categoría inexistente.
-/// </summary>
+// 
+// Gestiona las categorías. Impide eliminar o renombrar una categoría
+// que ya tiene productos asignados, para no dejarlos con una categoría inexistente.
+// 
 public class ServicioCategorias
 {
     private const string EntidadAuditada = "Categoría";
@@ -35,7 +35,7 @@ public class ServicioCategorias
         _auditor = auditor;
     }
 
-    /// <summary>Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.</summary>
+    // Lista para enlazar a la interfaz. No agregar ni quitar elementos directamente.
     public BindingList<Categoria> Categorias => _categorias.Items;
 
     public ResultadoValidacion Registrar(Categoria categoria)

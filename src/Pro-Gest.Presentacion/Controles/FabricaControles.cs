@@ -1,6 +1,6 @@
 namespace Pro_Gest.Presentacion.Controles;
 
-/// <summary>Estilos de botón de la aplicación.</summary>
+// Estilos de botón de la aplicación.
 internal enum EstiloBoton
 {
     Primario,
@@ -8,10 +8,10 @@ internal enum EstiloBoton
     Peligro
 }
 
-/// <summary>
-/// Crea controles con la apariencia común de la aplicación, para no repetir
-/// colores y estilos en cada vista. Los colores salen de la clase Tema.
-/// </summary>
+// 
+// Crea controles con la apariencia común de la aplicación, para no repetir
+// colores y estilos en cada vista. Los colores salen de la clase Tema.
+// 
 internal static class FabricaControles
 {
     private static readonly Color RojoPeligro = Color.FromArgb(192, 57, 43);
@@ -31,7 +31,7 @@ internal static class FabricaControles
         BorderStyle = BorderStyle.FixedSingle
     };
 
-    /// <summary>Lista desplegable cerrada: el usuario solo puede elegir, no escribir.</summary>
+    // Lista desplegable cerrada: el usuario solo puede elegir, no escribir.
     public static ComboBox CrearCombo() => new()
     {
         DropDownStyle = ComboBoxStyle.DropDownList,
@@ -39,7 +39,7 @@ internal static class FabricaControles
         BackColor = Color.White
     };
 
-    /// <summary>Campo numérico que no admite valores negativos desde la interfaz (Negocio sigue validando).</summary>
+    // Campo numérico que no admite valores negativos desde la interfaz (Negocio sigue validando).
     public static NumericUpDown CrearNumero(int decimales, decimal maximo = 1_000_000m) => new()
     {
         DecimalPlaces = decimales,
@@ -104,9 +104,9 @@ internal static class FabricaControles
         return boton;
     }
 
-    /// <summary>
-    /// Celda con la etiqueta arriba y el control debajo, que se estira al ancho de la celda.
-    /// </summary>
+    // 
+    // Celda con la etiqueta arriba y el control debajo, que se estira al ancho de la celda.
+    // 
     public static Control CrearCampo(string etiqueta, Control control)
     {
         var celda = new Panel
@@ -128,7 +128,7 @@ internal static class FabricaControles
         return celda;
     }
 
-    /// <summary>Columna de texto enlazada a una propiedad. Las grillas no se ordenan (BindingList no lo soporta).</summary>
+    // Columna de texto enlazada a una propiedad. Las grillas no se ordenan (BindingList no lo soporta).
     public static DataGridViewTextBoxColumn Columna(
         string cabecera, string propiedad, float peso, string? formato = null, bool alinearDerecha = false)
     {
@@ -150,7 +150,7 @@ internal static class FabricaControles
         };
     }
 
-    /// <summary>Estilo común de las grillas: solo lectura, fila completa y sin bordes verticales.</summary>
+    // Estilo común de las grillas: solo lectura, fila completa y sin bordes verticales.
     public static void EstilizarGrilla(DataGridView grilla)
     {
         grilla.AutoGenerateColumns = false;

@@ -6,10 +6,10 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>
-/// Solicitudes de anulación de órdenes. Todos las ven; solo un administrador
-/// puede aprobarlas (la orden se anula) o rechazarlas.
-/// </summary>
+// 
+// Solicitudes de anulación de órdenes. Todos las ven; solo un administrador
+// puede aprobarlas (la orden se anula) o rechazarlas.
+// 
 [DesignerCategory("Code")]
 internal sealed class VistaAutorizaciones : UserControl
 {

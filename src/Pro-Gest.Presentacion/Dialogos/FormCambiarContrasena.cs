@@ -4,10 +4,7 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Dialogos;
 
-/// <summary>
-/// Cambio de la contraseña del usuario con sesión abierta. Delega las reglas en ServicioAutenticacion.
-/// En modo obligatorio (contraseña temporal) avisa que no se puede continuar sin cambiarla.
-/// </summary>
+// Cambio de la contraseña del usuario con sesión abierta. Delega las reglas en ServicioAutenticacion.
 [DesignerCategory("Code")]
 internal sealed class FormCambiarContrasena : Form
 {
@@ -15,22 +12,18 @@ internal sealed class FormCambiarContrasena : Form
     private const int AnchoCampos = 344;
 
     private readonly ServicioAutenticacion _autenticacion;
-    private readonly bool _obligatorio;
 
     private readonly TextBox _txtActual = FabricaControles.CrearTexto(128);
     private readonly TextBox _txtNueva = FabricaControles.CrearTexto(128);
     private readonly TextBox _txtConfirmacion = FabricaControles.CrearTexto(128);
     private readonly Label _lblError = new();
     private readonly Button _btnGuardar = FabricaControles.CrearBoton("Cambiar contraseña", EstiloBoton.Primario);
-    private readonly Button _btnCancelar;
+    private readonly Button _btnCancelar = FabricaControles.CrearBoton("Cancelar", EstiloBoton.Secundario);
 
-    public FormCambiarContrasena(ServicioAutenticacion autenticacion, bool obligatorio = false)
+    public FormCambiarContrasena(ServicioAutenticacion autenticacion)
     {
         ArgumentNullException.ThrowIfNull(autenticacion);
-
         _autenticacion = autenticacion;
-        _obligatorio = obligatorio;
-        _btnCancelar = FabricaControles.CrearBoton(obligatorio ? "Salir" : "Cancelar", EstiloBoton.Secundario);
 
         ConstruirInterfaz();
     }
@@ -47,7 +40,7 @@ internal sealed class FormCambiarContrasena : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        Text = _obligatorio ? "Cambiar contraseña temporal" : "Cambiar contraseña";
+        Text = "Cambiar contraseña";
 
         Controls.Add(new Label
         {
@@ -58,26 +51,12 @@ internal sealed class FormCambiarContrasena : Form
             Location = new Point(Margen, 20)
         });
 
-        int y = 60;
-
-        if (_obligatorio)
-        {
-            var aviso = new Label
-            {
-                Text = "Su contraseña es temporal. Por seguridad, debe cambiarla antes de continuar.",
-                AutoSize = false,
-                ForeColor = Tema.TextoSecundario
-            };
-            aviso.SetBounds(Margen, y, AnchoCampos, 40);
-            Controls.Add(aviso);
-            y += 48;
-        }
-
         _txtActual.UseSystemPasswordChar = true;
         _txtNueva.UseSystemPasswordChar = true;
         _txtConfirmacion.UseSystemPasswordChar = true;
 
-        y = AgregarCampo(_obligatorio ? "Contraseña temporal" : "Contraseña actual", _txtActual, y);
+        int y = 60;
+        y = AgregarCampo("Contraseña actual", _txtActual, y);
         y = AgregarCampo($"Nueva contraseña (mínimo {ServicioAutenticacion.LongitudMinimaContrasena} caracteres)", _txtNueva, y);
         y = AgregarCampo("Confirmar nueva contraseña", _txtConfirmacion, y);
 

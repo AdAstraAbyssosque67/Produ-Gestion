@@ -5,11 +5,11 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Dialogos;
 
-/// <summary>
-/// Cuadro para armar una orden de venta: cliente, productos y cantidades.
-/// La orden se arma en memoria y recién se guarda al pulsar "Registrar orden":
-/// todas las validaciones las hace ServicioOrdenes.
-/// </summary>
+// 
+// Cuadro para armar una orden de venta: cliente, productos y cantidades.
+// La orden se arma en memoria y recién se guarda al pulsar "Registrar orden":
+// todas las validaciones las hace ServicioOrdenes.
+// 
 [DesignerCategory("Code")]
 internal sealed class FormNuevaOrden : Form
 {

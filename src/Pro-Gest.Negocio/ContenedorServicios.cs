@@ -3,10 +3,10 @@ using Pro_Gest.Negocio.Servicios;
 
 namespace Pro_Gest.Negocio;
 
-/// <summary>
-/// Todos los servicios de la aplicación, ya ensamblados. La capa de presentación recibe este objeto
-/// y no necesita saber cómo ni dónde se almacenan los datos.
-/// </summary>
+// 
+// Todos los servicios de la aplicación, ya ensamblados. La capa de presentación recibe este objeto
+// y no necesita saber cómo ni dónde se almacenan los datos.
+// 
 public sealed record ContenedorServicios(
     ServicioProductos Productos,
     ServicioCategorias Categorias,

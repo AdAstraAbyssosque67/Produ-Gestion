@@ -3,7 +3,7 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Pruebas.Soporte;
 
-/// <summary>Datos de ejemplo reutilizables por las pruebas.</summary>
+// Datos de ejemplo reutilizables por las pruebas.
 internal static class Datos
 {
     public static RepositorioCategoriasMemoria CategoriasConDatos(params string[] nombres)

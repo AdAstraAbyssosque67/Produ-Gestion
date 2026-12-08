@@ -5,10 +5,10 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>
-/// Historial de auditoría: solo lectura, con filtro por acción y búsqueda de texto.
-/// Los registros más recientes aparecen primero.
-/// </summary>
+// 
+// Historial de auditoría: solo lectura, con filtro por acción y búsqueda de texto.
+// Los registros más recientes aparecen primero.
+// 
 [DesignerCategory("Code")]
 internal sealed class VistaAuditoria : UserControl
 {

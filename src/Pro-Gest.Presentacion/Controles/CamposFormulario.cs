@@ -1,9 +1,9 @@
 namespace Pro_Gest.Presentacion.Controles;
 
-/// <summary>
-/// Lista de campos (etiqueta + control) que una vista declara para su formulario.
-/// La vista base los coloca en dos columnas.
-/// </summary>
+// 
+// Lista de campos (etiqueta + control) que una vista declara para su formulario.
+// La vista base los coloca en dos columnas.
+// 
 internal sealed class CamposFormulario
 {
     private readonly List<(string Etiqueta, Control Control)> _campos = new();

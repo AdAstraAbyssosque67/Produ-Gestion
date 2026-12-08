@@ -21,7 +21,7 @@ public class ServicioAutenticacionTests
     }
 
     // Las cuentas las crea un administrador; aquí se agregan directo al repositorio.
-    private void CrearUsuario(string nombre, RolUsuario rol, bool contrasenaTemporal = false)
+    private void CrearUsuario(string nombre, RolUsuario rol)
     {
         var (hash, sal) = HasheadorContrasenas.Crear(Contrasena);
         _usuarios.Agregar(new Usuario
@@ -29,8 +29,7 @@ public class ServicioAutenticacionTests
             UserName = nombre,
             PasswordHash = hash,
             PasswordSalt = sal,
-            Role = rol,
-            MustChangePassword = contrasenaTemporal
+            Role = rol
         });
     }
 
@@ -48,6 +47,17 @@ public class ServicioAutenticacionTests
     }
 
     [Fact]
+    public void IniciarSesion_CredencialesCorrectas_AnotaElUltimoAcceso()
+    {
+        CrearUsuario("admin", RolUsuario.Administrador);
+        Assert.Null(_usuarios.ObtenerPorNombre("admin")!.LastLoginAt);
+
+        _servicio.IniciarSesion("admin", Contrasena);
+
+        Assert.NotNull(_usuarios.ObtenerPorNombre("admin")!.LastLoginAt);
+    }
+
+    [Fact]
     public void IniciarSesion_ContrasenaIncorrecta_NoAbreLaSesionYLoAudita()
     {
         CrearUsuario("admin", RolUsuario.Administrador);
@@ -57,6 +67,7 @@ public class ServicioAutenticacionTests
         Assert.False(resultado.EsValido);
         Assert.False(_sesion.EstaAutenticado);
         Assert.Contains(_auditor.Llamadas, l => l.Accion == AccionAuditoria.InicioSesionFallido);
+        Assert.Null(_usuarios.ObtenerPorNombre("admin")!.LastLoginAt);
     }
 
     [Fact]
@@ -85,26 +96,6 @@ public class ServicioAutenticacionTests
     }
 
     [Fact]
-    public void IniciarSesion_CuentaConContrasenaTemporal_MarcaQueDebeCambiarla()
-    {
-        CrearUsuario("ana", RolUsuario.Usuario, contrasenaTemporal: true);
-
-        _servicio.IniciarSesion("ana", Contrasena);
-
-        Assert.True(_sesion.DebeCambiarContrasena);
-    }
-
-    [Fact]
-    public void IniciarSesion_CuentaConContrasenaPropia_NoExigeCambio()
-    {
-        CrearUsuario("ana", RolUsuario.Usuario);
-
-        _servicio.IniciarSesion("ana", Contrasena);
-
-        Assert.False(_sesion.DebeCambiarContrasena);
-    }
-
-    [Fact]
     public void CerrarSesion_ConSesionAbierta_LaCierraYLoAudita()
     {
         CrearUsuario("admin", RolUsuario.Administrador);
@@ -124,6 +115,8 @@ public class ServicioAutenticacionTests
         Assert.DoesNotContain(_auditor.Llamadas, l => l.Accion == AccionAuditoria.CierreSesion);
     }
 
+    // ----- Cambiar la propia contraseña -----
+
     [Fact]
     public void CambiarContrasena_DatosValidos_ActualizaLaContrasenaYLoAudita()
     {
@@ -133,6 +126,7 @@ public class ServicioAutenticacionTests
         var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "NuevaClave123");
 
         Assert.True(resultado.EsValido);
+        Assert.NotNull(_usuarios.ObtenerPorNombre("admin")!.PasswordChangedAt);
         Assert.Contains(_auditor.Llamadas, l => l.Accion == AccionAuditoria.CambioContrasena);
 
         // La contraseña nueva funciona y la vieja ya no.
@@ -140,24 +134,6 @@ public class ServicioAutenticacionTests
         Assert.True(_servicio.IniciarSesion("admin", "NuevaClave123").EsValido);
         _servicio.CerrarSesion();
         Assert.False(_servicio.IniciarSesion("admin", Contrasena).EsValido);
-    }
-
-    [Fact]
-    public void CambiarContrasena_ConContrasenaTemporal_QuitaLaObligacionDeCambiarla()
-    {
-        CrearUsuario("ana", RolUsuario.Usuario, contrasenaTemporal: true);
-        _servicio.IniciarSesion("ana", Contrasena);
-        Assert.True(_sesion.DebeCambiarContrasena);
-
-        var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "NuevaClave123");
-
-        Assert.True(resultado.EsValido);
-        Assert.False(_sesion.DebeCambiarContrasena);
-
-        // En el próximo inicio de sesión ya no se le pide cambiarla otra vez.
-        _servicio.CerrarSesion();
-        _servicio.IniciarSesion("ana", "NuevaClave123");
-        Assert.False(_sesion.DebeCambiarContrasena);
     }
 
     [Fact]
@@ -202,5 +178,103 @@ public class ServicioAutenticacionTests
         var resultado = _servicio.CambiarContrasena(Contrasena, "NuevaClave123", "NuevaClave123");
 
         Assert.False(resultado.EsValido);
+    }
+
+    // ----- Cambiar el propio nombre de usuario -----
+
+    [Fact]
+    public void CambiarNombreUsuario_DatosValidos_CambiaElNombreActualizaLaSesionYLoAudita()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        var resultado = _servicio.CambiarNombreUsuario("ana.perez", Contrasena);
+
+        Assert.True(resultado.EsValido);
+        Assert.Equal("ana.perez", _sesion.NombreUsuarioActual);
+        Assert.Contains(_auditor.Llamadas, l => l.Accion == AccionAuditoria.Modificacion);
+
+        // El nombre nuevo sirve para entrar y el viejo ya no existe.
+        _servicio.CerrarSesion();
+        Assert.True(_servicio.IniciarSesion("ana.perez", Contrasena).EsValido);
+        _servicio.CerrarSesion();
+        Assert.False(_servicio.IniciarSesion("ana", Contrasena).EsValido);
+    }
+
+    [Fact]
+    public void CambiarNombreUsuario_ConservaElRolYLaContrasena()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        _servicio.CambiarNombreUsuario("ana.perez", Contrasena);
+
+        var usuario = _usuarios.ObtenerPorNombre("ana.perez")!;
+        Assert.Equal(RolUsuario.Usuario, usuario.Role);
+        Assert.True(HasheadorContrasenas.Verificar(Contrasena, usuario.PasswordHash, usuario.PasswordSalt));
+    }
+
+    [Fact]
+    public void CambiarNombreUsuario_ContrasenaIncorrecta_DevuelveErrorYNoCambiaNada()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        var resultado = _servicio.CambiarNombreUsuario("ana.perez", "ClaveEquivocada1");
+
+        Assert.False(resultado.EsValido);
+        Assert.Equal("ana", _sesion.NombreUsuarioActual);
+    }
+
+    [Fact]
+    public void CambiarNombreUsuario_NombreDeOtroUsuario_DevuelveError()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        CrearUsuario("luis", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        var resultado = _servicio.CambiarNombreUsuario("LUIS", Contrasena);
+
+        Assert.False(resultado.EsValido);
+        Assert.Equal("ana", _sesion.NombreUsuarioActual);
+    }
+
+    [Fact]
+    public void CambiarNombreUsuario_MismoNombre_DevuelveError()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        Assert.False(_servicio.CambiarNombreUsuario("ana", Contrasena).EsValido);
+    }
+
+    [Fact]
+    public void CambiarNombreUsuario_SoloCambiaLasMayusculas_EsValido()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        // No choca consigo mismo: es el mismo usuario.
+        Assert.True(_servicio.CambiarNombreUsuario("Ana", Contrasena).EsValido);
+    }
+
+    [Theory]
+    [InlineData("ab")]                      // Muy corto.
+    [InlineData("usuario con espacios")]
+    [InlineData("nombre!")]
+    public void CambiarNombreUsuario_NombreInvalido_DevuelveError(string nombre)
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+        _servicio.IniciarSesion("ana", Contrasena);
+
+        Assert.False(_servicio.CambiarNombreUsuario(nombre, Contrasena).EsValido);
+    }
+
+    [Fact]
+    public void CambiarNombreUsuario_SinSesion_DevuelveError()
+    {
+        CrearUsuario("ana", RolUsuario.Usuario);
+
+        Assert.False(_servicio.CambiarNombreUsuario("ana.perez", Contrasena).EsValido);
     }
 }

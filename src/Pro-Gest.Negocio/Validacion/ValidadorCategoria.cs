@@ -3,7 +3,7 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Validacion;
 
-/// <summary>Reglas de negocio de una categoría.</summary>
+// Reglas de negocio de una categoría.
 public class ValidadorCategoria
 {
     public const int LongitudMaximaNombre = 50;

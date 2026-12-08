@@ -2,10 +2,10 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Seguridad;
 
-/// <summary>
-/// Usuario que tiene la sesión abierta. Se crea una sola vez y se comparte entre servicios
-/// (en lugar de una variable estática global, que dificultaría las pruebas).
-/// </summary>
+// 
+// Usuario que tiene la sesión abierta. Se crea una sola vez y se comparte entre servicios
+// (en lugar de una variable estática global, que dificultaría las pruebas).
+// 
 public class SesionUsuario
 {
     // Nombre que se registra en la auditoría cuando no hay nadie con sesión abierta.
@@ -17,12 +17,9 @@ public class SesionUsuario
 
     public bool EsAdministrador => UsuarioActual?.Role == RolUsuario.Administrador;
 
-    /// <summary>True si el usuario entró con una contraseña temporal y debe cambiarla.</summary>
-    public bool DebeCambiarContrasena => UsuarioActual?.MustChangePassword == true;
-
     public string NombreUsuarioActual => UsuarioActual?.UserName ?? UsuarioDelSistema;
 
-    /// <summary>Indica si el rol de quien tiene la sesión puede entrar a una sección.</summary>
+    // Indica si el rol de quien tiene la sesión puede entrar a una sección.
     public bool TienePermiso(Permiso permiso) =>
         UsuarioActual is not null && PermisosPorRol.Tiene(UsuarioActual.Role, permiso);
 
@@ -35,16 +32,15 @@ public class SesionUsuario
         {
             Id = usuario.Id,
             UserName = usuario.UserName,
-            Role = usuario.Role,
-            MustChangePassword = usuario.MustChangePassword
+            Role = usuario.Role
         };
     }
 
-    /// <summary>Se llama cuando el usuario ya cambió su contraseña temporal.</summary>
-    public void ContrasenaCambiada()
+    // Se llama cuando el usuario cambió su propio nombre, para que la sesión lo refleje.
+    public void ActualizarNombre(string nuevoNombre)
     {
         if (UsuarioActual is not null)
-            UsuarioActual.MustChangePassword = false;
+            UsuarioActual.UserName = nuevoNombre;
     }
 
     public void Cerrar() => UsuarioActual = null;

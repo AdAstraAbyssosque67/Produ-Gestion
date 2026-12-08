@@ -4,7 +4,7 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>Ajustes de la aplicación: nombre del negocio y umbral de stock bajo.</summary>
+// Ajustes de la aplicación: nombre del negocio y umbral de stock bajo.
 [DesignerCategory("Code")]
 internal sealed class VistaConfiguracion : UserControl
 {

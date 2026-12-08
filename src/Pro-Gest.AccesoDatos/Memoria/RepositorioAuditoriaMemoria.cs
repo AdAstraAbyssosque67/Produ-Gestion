@@ -4,10 +4,10 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.AccesoDatos.Memoria;
 
-/// <summary>
-/// Historial de auditoría en memoria. Aunque la clase base ofrece Actualizar y Eliminar,
-/// el contrato IRepositorioAuditoria solo expone Agregar y la lista para mostrar.
-/// </summary>
+// 
+// Historial de auditoría en memoria. Aunque la clase base ofrece Actualizar y Eliminar,
+// el contrato IRepositorioAuditoria solo expone Agregar y la lista para mostrar.
+// 
 public class RepositorioAuditoriaMemoria : RepositorioMemoriaBase<RegistroAuditoria>, IRepositorioAuditoria
 {
     public BindingList<RegistroAuditoria> Registros => Items;

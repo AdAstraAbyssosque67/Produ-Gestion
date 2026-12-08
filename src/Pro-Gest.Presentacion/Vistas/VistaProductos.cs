@@ -6,7 +6,7 @@ using Pro_Gest.Presentacion.Controles;
 
 namespace Pro_Gest.Presentacion.Vistas;
 
-/// <summary>Registrar, editar, eliminar y listar productos.</summary>
+// Registrar, editar, eliminar y listar productos.
 [DesignerCategory("Code")]
 internal sealed class VistaProductos : VistaCrudBase<Producto>
 {
@@ -95,7 +95,7 @@ internal sealed class VistaProductos : VistaCrudBase<Producto>
 
     private void AlCambiarCategorias(object? sender, ListChangedEventArgs e) => RecargarCategorias();
 
-    /// <summary>Vuelve a llenar el combo conservando la categoría elegida, si todavía existe.</summary>
+    // Vuelve a llenar el combo conservando la categoría elegida, si todavía existe.
     private void RecargarCategorias()
     {
         string? actual = _cmbCategoria.SelectedItem as string;

@@ -3,9 +3,9 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.Negocio.Validacion;
 
-/// <summary>
-/// Aplica las reglas de negocio de un producto. No conoce la interfaz ni cómo se almacenan los datos.
-/// </summary>
+// 
+// Aplica las reglas de negocio de un producto. No conoce la interfaz ni cómo se almacenan los datos.
+// 
 public class ValidadorProducto
 {
     private readonly IRepositorioCategorias _categorias;

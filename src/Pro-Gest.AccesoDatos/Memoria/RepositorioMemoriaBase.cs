@@ -3,10 +3,10 @@ using Pro_Gest.Entidades;
 
 namespace Pro_Gest.AccesoDatos.Memoria;
 
-/// <summary>
-/// Lógica común de los repositorios en memoria: asignación de Id, copias defensivas y CRUD.
-/// Los datos se pierden al cerrar la aplicación.
-/// </summary>
+// 
+// Lógica común de los repositorios en memoria: asignación de Id, copias defensivas y CRUD.
+// Los datos se pierden al cerrar la aplicación.
+// 
 public abstract class RepositorioMemoriaBase<T> where T : class, IEntidad
 {
     // Contador que nunca retrocede: evita IDs duplicados aunque se eliminen elementos.
@@ -57,7 +57,7 @@ public abstract class RepositorioMemoriaBase<T> where T : class, IEntidad
         return indice < 0 ? null : Clonar(Items[indice]);
     }
 
-    /// <summary>Crea una copia independiente (incluido el Id) de la entidad.</summary>
+    // Crea una copia independiente (incluido el Id) de la entidad.
     protected abstract T Clonar(T origen);
 
     private int BuscarIndice(int id)

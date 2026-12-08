@@ -1,16 +1,16 @@
 namespace Pro_Gest.Negocio.Seguridad;
 
-/// <summary>
-/// Reglas de los nombres de usuario y las contraseñas, en un solo lugar para que
-/// el administrador inicial, la creación de usuarios y el cambio de contraseña usen las mismas.
-/// </summary>
+// 
+// Reglas de los nombres de usuario y las contraseñas, en un solo lugar para que
+// el administrador inicial, la creación de usuarios y el cambio de contraseña usen las mismas.
+// 
 public static class ReglasCredenciales
 {
     public const int LongitudMinimaUsuario = 3;
     public const int LongitudMaximaUsuario = 30;
     public const int LongitudMinimaContrasena = 8;
 
-    /// <summary>Devuelve la lista de errores (vacía si el nombre es válido).</summary>
+    // Devuelve la lista de errores (vacía si el nombre es válido).
     public static List<string> ValidarNombreUsuario(string? nombre)
     {
         var errores = new List<string>();
@@ -28,7 +28,7 @@ public static class ReglasCredenciales
         return errores;
     }
 
-    /// <summary>Devuelve la lista de errores (vacía si la contraseña es válida y coincide con su confirmación).</summary>
+    // Devuelve la lista de errores (vacía si la contraseña es válida y coincide con su confirmación).
     public static List<string> ValidarContrasenaNueva(string? contrasena, string? confirmacion)
     {
         var errores = new List<string>();

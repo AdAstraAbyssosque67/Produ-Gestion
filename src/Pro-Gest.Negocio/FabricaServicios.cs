@@ -6,20 +6,19 @@ using Pro_Gest.Negocio.Validacion;
 
 namespace Pro_Gest.Negocio;
 
-/// <summary>
-/// Raíz de composición: único lugar que decide qué implementaciones se usan
-/// (hoy, repositorios en memoria). La interfaz no construye nada por su cuenta.
-/// </summary>
+// 
+// Raíz de composición: único lugar que decide qué implementaciones se usan
+// (hoy, repositorios en memoria). La interfaz no construye nada por su cuenta.
+// 
 public static class FabricaServicios
 {
-    /// <summary>Cuenta de administrador con la que arranca el sistema (los datos viven en memoria).</summary>
+    // Única cuenta con la que arranca el sistema: el administrador, que luego crea las demás.
     public const string UsuarioAdministradorInicial = "admin";
 
-    /// <summary>
-    /// Contraseña TEMPORAL de esa cuenta. Es temporal porque el sistema obliga a cambiarla
-    /// en el primer inicio de sesión. Como el repositorio es público, esta clave no protege nada
-    /// por sí sola: lo que protege es el cambio obligatorio.
-    /// </summary>
+    // 
+    // Contraseña con la que arranca esa cuenta. El administrador puede cambiarla desde
+    // "Cambiar contraseña". Como los datos viven en memoria, al cerrar la aplicación vuelve a esta.
+    // 
     public const string ContrasenaAdministradorInicial = "Admin#2026";
 
     private static readonly string[] CategoriasIniciales = { "Electrónica", "Hogar", "Ropa", "Alimentos" };
@@ -79,7 +78,7 @@ public static class FabricaServicios
             PasswordHash = hash,
             PasswordSalt = sal,
             Role = RolUsuario.Administrador,
-            MustChangePassword = true
+            CreatedAt = TimeProvider.System.GetLocalNow().DateTime
         });
     }
 }
