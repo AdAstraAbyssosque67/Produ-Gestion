@@ -7,7 +7,7 @@ public class Usuario : IEntidad
 
     public string UserName { get; set; } = string.Empty;
 
-    // Nunca se guarda la contraseña: solo su hash PBKDF2 y la sal aleatoria (ambos en Base64).
+    // Nunca se guarda la contraseña: solo el hash PBKDF2 y la sal aleatoria (ambos en Base64).
     // Por eso ni siquiera un administrador puede "ver" una contraseña: solo puede restablecerla.
     public string PasswordHash { get; set; } = string.Empty;
 
